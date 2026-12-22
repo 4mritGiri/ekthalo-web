@@ -409,7 +409,7 @@
               <span class="text-txtsubtle shrink-0">Replying to</span>
               <span id="replyPreviewText" class="text-txt font-medium truncate"></span>
             </div>
-            <button id="cancelReplyBtn" type="button" class="text-txtsubtle hover:text-txt">✕</button>
+            <button id="cancelReplyBtn" type="button" title="Cancel reply" class="flex items-center text-txtsubtle hover:text-txt"><svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
           </div>
 
           <!-- Inline Multi-List Task Draft Strip -->
@@ -432,7 +432,7 @@
                   <option value="Fri">Fri</option>
                   <option value="Next Sprint">Next Sprint</option>
                 </select>
-                <button id="cancelTaskDraftBtn" type="button" title="Cancel task draft" class="w-5 h-5 rounded hover:bg-hoverbg text-txtsubtle hover:text-txt text-[11px] flex items-center justify-center">✕</button>
+                <button id="cancelTaskDraftBtn" type="button" title="Cancel task draft" class="w-5 h-5 rounded hover:bg-hoverbg text-txtsubtle hover:text-txt text-[11px] flex items-center justify-center"><svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
               </div>
             </div>
             <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
@@ -455,7 +455,7 @@
                   <option value="personal">Personal · you@icloud.com</option>
                 </select>
               </div>
-              <button id="cancelEmailDraftBtn" type="button" title="Cancel email draft" class="w-5 h-5 rounded hover:bg-hoverbg text-txtsubtle hover:text-txt text-[11px] flex items-center justify-center shrink-0">✕</button>
+              <button id="cancelEmailDraftBtn" type="button" title="Cancel email draft" class="w-5 h-5 rounded hover:bg-hoverbg text-txtsubtle hover:text-txt text-[11px] flex items-center justify-center shrink-0"><svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
               <input id="emailToInput" type="email" placeholder="To: maya@acme.studio" class="bg-canvas border border-borderline rounded-lg px-2.5 py-1 text-[12px] text-txt placeholder:text-txtsubtle focus:outline-none focus:border-accent" />
@@ -588,8 +588,8 @@
       <div class="flex items-center gap-1 bg-white/5 border border-white/10 rounded-full px-1.5 py-1 shrink-0">
         <button id="editorAddTextBtn" class="px-2.5 py-1 rounded-full text-[11.5px] font-medium flex items-center gap-1 hover:bg-white/10 transition-colors"><span>T</span><span class="hidden md:inline">Text</span></button>
         <button id="editorCropCycleBtn" class="px-2.5 py-1 rounded-full text-[11.5px] font-medium flex items-center gap-1 hover:bg-white/10 transition-colors"><span id="editorCropLabel" class="tabular-nums">Free</span></button>
-        <button id="editorRotateBtn" class="px-2.5 py-1 rounded-full text-[11.5px] font-medium hover:bg-white/10 transition-colors">↻ <span class="hidden md:inline">Rotate</span></button>
-        <button id="editorUndoBtn" class="px-2.5 py-1 rounded-full text-[11.5px] font-medium hover:bg-white/10 transition-colors">↶ <span class="hidden md:inline">Undo</span></button>
+        <button id="editorRotateBtn" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11.5px] font-medium hover:bg-white/10 transition-colors"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg> <span class="hidden md:inline">Rotate</span></button>
+        <button id="editorUndoBtn" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11.5px] font-medium hover:bg-white/10 transition-colors"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg> <span class="hidden md:inline">Undo</span></button>
       </div>
       <div class="flex items-center gap-2 shrink-0">
         <div class="hidden sm:flex items-center gap-1.5">
@@ -761,10 +761,10 @@
         { id: 'em2', channelId: 'mail-2', author: 'alex', fromLabel: 'GitHub <noreply@github.com>', toLabel: 'you@gmail.com', time: '10:05', subject: 'PR #412 Approved: KMP Swipe', text: 'rohan-k approved your pull request in acme/studio-app. All 48 CI checks passed on Android and iOS targets.' },
         { id: 'em3', channelId: 'mail-3', author: 'alex', fromLabel: 'Alex Rivera <alex@icloud.com>', toLabel: 'you@icloud.com', time: 'Yesterday', subject: 'Weekend trek plans?', text: 'Thinking of starting early Saturday morning around Nagarkot. Want me to grab coffee and snacks on the way?' },
 
-        { id: 'd1', channelId: 'dm-maya',  author: 'maya',  time: '10:36', text: 'Hey! Just finished polishing the chat bubble spacing and hairline borders.', reactions: ['❤️'] },
+        { id: 'd1', channelId: 'dm-maya',  author: 'maya',  time: '10:36', text: 'Hey! Just finished polishing the chat bubble spacing and hairline borders.', reactions: ['heart'] },
         { id: 'd2', channelId: 'dm-maya',  author: 'maya',  time: '10:38', type: 'voice', duration: '0:24', text: 'Voice note (0:24)' },
         { id: 'd3', channelId: 'dm-maya',  author: 'you',   time: '10:40', text: 'Love how calm this feels compared to Slack. Did you export the mobile mockup?', replyTo: 'Just finished polishing the chat bubble spacing', receipt: 'read' },
-        { id: 'd4', channelId: 'dm-maya',  author: 'maya',  time: '10:42', text: 'Yep! Tap to preview or edit before sharing with Rohan.', image: SAMPLE_PHOTOS[2], reactions: ['🔥'] },
+        { id: 'd4', channelId: 'dm-maya',  author: 'maya',  time: '10:42', text: 'Yep! Tap to preview or edit before sharing with Rohan.', image: SAMPLE_PHOTOS[2], reactions: ['fire'] },
         { id: 'd5', channelId: 'dm-alex',  author: 'alex',  time: '09:15', text: 'Rust workspace compiled cleanly on macOS ARM64.' },
         { id: 'd6', channelId: 'dm-alex',  author: 'you',   time: '09:18', text: 'Benchmark looks super crisp!', receipt: 'read' },
         { id: 'd7', channelId: 'dm-mom',   author: 'mom',   time: '08:41', text: 'Call when you are free tonight, dinner at 8?' },
@@ -797,6 +797,38 @@
     };
     const lightboxState = { messageId: null, src: '', zoom: 1 };
     const cmdState = { activeIndex: 0, items: [] };
+
+    // Icon shapes adapted from Lucide (https://lucide.dev, ISC License).
+    const ICON_PATHS = {
+      x: '<path d="M18 6 6 18M6 6l12 12"/>',
+      reply: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+      edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+      copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+      pin: '<path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>',
+      trash: '<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+      arrowRight: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+      play: '<path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/>',
+      pause: '<rect x="6" y="4.5" width="4" height="15" rx="1" fill="currentColor"/><rect x="14" y="4.5" width="4" height="15" rx="1" fill="currentColor"/>',
+      mail: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>',
+      paperclip: '<path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/>',
+      like: '<path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/>',
+      heart: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
+      fire: '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+    };
+    function icon(name, cls = 'w-3.5 h-3.5') {
+      return `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[name] || ''}</svg>`;
+    }
+    // Reactions are stored as keys and drawn as icons.
+    const REACTIONS = {
+      like:  { label: 'Like', color: '#007AFF' },
+      heart: { label: 'Love', color: '#FF3B30' },
+      fire:  { label: 'Fire', color: '#FF9500' },
+    };
+    function reactionChip(messageId, r) {
+      const meta = REACTIONS[r];
+      if (!meta) return '';
+      return `<button onclick="toggleReaction('${messageId}','${r}')" title="${meta.label}" aria-label="${meta.label}" class="inline-flex items-center justify-center px-1.5 py-0.5 rounded-full bg-elevated border border-borderline" style="color:${meta.color}">${icon(r, 'w-3 h-3')}</button>`;
+    }
 
     function escapeHtml(s) {
       return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -1182,7 +1214,7 @@
         const acc = MAIL_ACCOUNTS[ch.account] || MAIL_ACCOUNTS.company;
         av.classList.remove('hidden'); av.classList.add('flex');
         av.style.background = acc.color;
-        av.innerHTML = '✉';
+        av.innerHTML = icon('mail', 'w-3.5 h-3.5');
         const badge = document.getElementById('chatHeaderBadge');
         badge.textContent = acc.label;
         badge.classList.remove('hidden');
@@ -1229,7 +1261,7 @@
         if (isDm) {
           const voiceHtml = m.type === 'voice' ? `
             <button onclick="toggleVoicePlay('${m.id}')" class="flex items-center gap-2.5 min-w-[180px] py-0.5">
-              <span class="w-7 h-7 rounded-full ${isOut ? 'bg-white/20 text-white' : 'bg-accent text-white'} flex items-center justify-center text-[10px] shrink-0">${state.playingVoiceId === m.id ? '❚❚' : '▶'}</span>
+              <span class="w-7 h-7 rounded-full ${isOut ? 'bg-white/20 text-white' : 'bg-accent text-white'} flex items-center justify-center text-[10px] shrink-0">${icon(state.playingVoiceId === m.id ? 'pause' : 'play', 'w-3 h-3')}</span>
               <div class="flex items-center gap-[3px] h-5 flex-1 ${state.playingVoiceId === m.id ? 'wave-playing' : ''}">
                 ${[45,80,60,95,55,85,40,75,90,50,65,80].map((h, i) => `<span class="w-[2.5px] rounded-full ${isOut ? 'bg-white/90' : 'bg-accent'}" style="height:${h}%; animation-delay:${i*0.07}s"></span>`).join('')}
               </div>
@@ -1241,16 +1273,16 @@
             <div class="group flex flex-col ${isOut ? 'items-end' : 'items-start'}">
               <div class="relative max-w-[82%] sm:max-w-[70%]">
                 <div class="hidden group-hover:flex items-center gap-1 absolute -top-3 ${isOut ? 'left-0 -translate-x-full pr-1.5' : 'right-0 translate-x-full pl-1.5'} z-10">
-                  <button onclick="toggleReaction('${m.id}','👍')" class="w-6 h-6 rounded-full bg-elevated border border-borderline text-[11px] hover:bg-hoverbg">👍</button>
-                  <button onclick="startReply('${m.id}')" title="Reply" class="w-6 h-6 rounded-full bg-elevated border border-borderline text-[11px] hover:bg-hoverbg">↩</button>
-                  ${isOut && m.type !== 'voice' ? `<button onclick="startEditMessage('${m.id}')" title="Edit" class="w-6 h-6 rounded-full bg-elevated border border-borderline text-[11px] hover:bg-hoverbg">✎</button>` : ''}
-                  <button onclick="copyMessageText('${m.id}')" title="Copy" class="w-6 h-6 rounded-full bg-elevated border border-borderline text-[11px] hover:bg-hoverbg">⧉</button>
-                  <button onclick="togglePinMessage('${m.id}')" title="${m.pinned ? 'Unpin' : 'Pin'}" class="w-6 h-6 rounded-full bg-elevated border border-borderline text-[11px] hover:bg-hoverbg">📌</button>
-                  ${isOut ? `<button onclick="deleteMessage('${m.id}')" title="Delete" class="w-6 h-6 rounded-full bg-elevated border border-borderline text-[11px] text-[#FF3B30] hover:bg-hoverbg">🗑</button>` : ''}
-                  <button onclick="convertMessageToTask('${m.id}')" class="px-2 py-0.5 rounded-full bg-elevated border border-borderline text-[10.5px] font-medium text-accent hover:bg-hoverbg whitespace-nowrap">→ Task</button>
+                  <button onclick="toggleReaction('${m.id}','like')" title="Like" class="w-6 h-6 rounded-full flex items-center justify-center bg-elevated border border-borderline text-[11px] hover:bg-hoverbg">${icon('like', 'w-3 h-3')}</button>
+                  <button onclick="startReply('${m.id}')" title="Reply" class="w-6 h-6 rounded-full flex items-center justify-center bg-elevated border border-borderline text-[11px] hover:bg-hoverbg">${icon('reply', 'w-3 h-3')}</button>
+                  ${isOut && m.type !== 'voice' ? `<button onclick="startEditMessage('${m.id}')" title="Edit" class="w-6 h-6 rounded-full flex items-center justify-center bg-elevated border border-borderline text-[11px] hover:bg-hoverbg">${icon('edit', 'w-3 h-3')}</button>` : ''}
+                  <button onclick="copyMessageText('${m.id}')" title="Copy" class="w-6 h-6 rounded-full flex items-center justify-center bg-elevated border border-borderline text-[11px] hover:bg-hoverbg">${icon('copy', 'w-3 h-3')}</button>
+                  <button onclick="togglePinMessage('${m.id}')" title="${m.pinned ? 'Unpin' : 'Pin'}" class="w-6 h-6 rounded-full flex items-center justify-center bg-elevated border border-borderline text-[11px] hover:bg-hoverbg">${icon('pin', 'w-3 h-3')}</button>
+                  ${isOut ? `<button onclick="deleteMessage('${m.id}')" title="Delete" class="w-6 h-6 rounded-full flex items-center justify-center bg-elevated border border-borderline text-[11px] text-[#FF3B30] hover:bg-hoverbg">${icon('trash', 'w-3 h-3')}</button>` : ''}
+                  <button onclick="convertMessageToTask('${m.id}')" class="flex items-center gap-1 px-2 py-0.5 rounded-full bg-elevated border border-borderline text-[10.5px] font-medium text-accent hover:bg-hoverbg whitespace-nowrap">${icon('arrowRight', 'w-3 h-3')} Task</button>
                 </div>
                 <div class="px-3.5 py-2 rounded-2xl ${isOut ? 'bg-accent text-white rounded-br-md' : 'bg-sidebar border border-borderline text-txt rounded-bl-md'}">
-                  ${m.pinned ? `<div class="mb-1 text-[9.5px] font-medium opacity-80">📌 Pinned</div>` : ''}
+                  ${m.pinned ? `<div class="mb-1 flex items-center gap-1 text-[9.5px] font-medium opacity-80">${icon('pin', 'w-2.5 h-2.5')} Pinned</div>` : ''}
                   ${m.replyTo ? `<div class="mb-1.5 pl-2 border-l-2 ${isOut ? 'border-white/50 text-white/80' : 'border-accent text-txtsubtle'} text-[11px] truncate">${escapeHtml(m.replyTo)}</div>` : ''}
                   ${m.image ? `<button onclick="openLightbox('${m.id}')" class="block w-full mb-1.5 overflow-hidden rounded-xl border ${isOut ? 'border-white/20' : 'border-borderline'}"><img src="${m.image}" alt="" class="max-h-64 w-full object-cover hover:opacity-95 transition-opacity" /></button>` : ''}
                   ${voiceHtml}
@@ -1260,7 +1292,7 @@
                     ${isOut ? doubleCheckSvg(m.receipt === 'read') : ''}
                   </div>
                 </div>
-                ${(m.reactions && m.reactions.length) ? `<div class="mt-1 flex gap-1 ${isOut ? 'justify-end' : 'justify-start'}">${m.reactions.map(r => `<button onclick="toggleReaction('${m.id}','${r}')" class="px-1.5 py-0.5 rounded-full bg-elevated border border-borderline text-[11px]">${r}</button>`).join('')}</div>` : ''}
+                ${(m.reactions && m.reactions.length) ? `<div class="mt-1 flex gap-1 ${isOut ? 'justify-end' : 'justify-start'}">${m.reactions.map(r => reactionChip(m.id, r)).join('')}</div>` : ''}
               </div>
               ${linkedTask ? renderInlineTaskCard(linkedTask) : ''}
             </div>
@@ -1276,29 +1308,29 @@
                 <span class="text-[9.5px] px-1.5 py-0 rounded bg-sidebar border border-borderline text-txtsubtle font-medium">${u.role || 'Member'}</span>
                 <span class="text-[11px] text-txtsubtle tabular-nums">${m.time}</span>
                 ${m.edited ? '<span class="text-[10px] text-txtsubtle italic">(edited)</span>' : ''}
-                ${m.pinned ? '<span class="text-[10px] text-accent font-medium">📌 Pinned</span>' : ''}
+                ${m.pinned ? `<span class="inline-flex items-center gap-1 text-[10px] text-accent font-medium">${icon('pin', 'w-2.5 h-2.5')} Pinned</span>` : ''}
               </div>
               ${m.replyTo ? `<div class="mb-1 pl-2 border-l-2 border-accent text-[11px] text-txtsubtle truncate">Replying to: ${escapeHtml(m.replyTo)}</div>` : ''}
               ${m.image ? `<button onclick="openLightbox('${m.id}')" class="block mb-1.5 overflow-hidden rounded-xl border border-borderline bg-elevated max-w-sm hover:border-accent/60 transition-colors"><img src="${m.image}" alt="" class="max-h-64 w-full object-cover" /></button>` : ''}
               ${m.type === 'voice' ? `
                 <div class="inline-flex items-center gap-2.5 px-3 py-2 rounded-xl bg-elevated border border-borderline min-w-[210px] mt-0.5">
-                  <button onclick="toggleVoicePlay('${m.id}')" class="w-7 h-7 rounded-full bg-accent text-white flex items-center justify-center text-[10px] shrink-0 hover:opacity-90 transition-opacity">${state.playingVoiceId === m.id ? '❚❚' : '▶'}</button>
+                  <button onclick="toggleVoicePlay('${m.id}')" class="w-7 h-7 rounded-full bg-accent text-white flex items-center justify-center text-[10px] shrink-0 hover:opacity-90 transition-opacity">${icon(state.playingVoiceId === m.id ? 'pause' : 'play', 'w-3 h-3')}</button>
                   <div class="flex items-center gap-[3px] h-5 flex-1 ${state.playingVoiceId === m.id ? 'wave-playing' : ''}">
                     ${[45,80,60,95,55,85,40,75,90,50,65,80].map((h, i) => `<span class="w-[2.5px] rounded-full bg-accent" style="height:${h}%; animation-delay:${i*0.07}s"></span>`).join('')}
                   </div>
                   <span class="text-[11px] text-txtsubtle tabular-nums">${m.duration || '0:01'}</span>
                 </div>
               ` : formatRichText(m.text, false)}
-              ${(m.reactions && m.reactions.length) ? `<div class="mt-1 flex gap-1">${m.reactions.map(r => `<button onclick="toggleReaction('${m.id}','${r}')" class="px-1.5 py-0.5 rounded-full bg-elevated border border-borderline text-[11px]">${r}</button>`).join('')}</div>` : ''}
+              ${(m.reactions && m.reactions.length) ? `<div class="mt-1 flex gap-1">${m.reactions.map(r => reactionChip(m.id, r)).join('')}</div>` : ''}
               ${linkedTask ? renderInlineTaskCard(linkedTask) : ''}
             </div>
             <div class="hidden group-hover:flex items-center gap-1 absolute right-2 top-1.5">
-              <button onclick="toggleReaction('${m.id}','👍')" class="w-6 h-6 rounded-md bg-elevated border border-borderline text-[11px] hover:bg-hoverbg">👍</button>
-              <button onclick="startReply('${m.id}')" title="Reply" class="w-6 h-6 rounded-md bg-elevated border border-borderline text-[11px] hover:bg-hoverbg">↩</button>
-              ${isOut && m.type !== 'voice' ? `<button onclick="startEditMessage('${m.id}')" title="Edit" class="w-6 h-6 rounded-md bg-elevated border border-borderline text-[11px] hover:bg-hoverbg">✎</button>` : ''}
-              <button onclick="copyMessageText('${m.id}')" title="Copy" class="w-6 h-6 rounded-md bg-elevated border border-borderline text-[11px] hover:bg-hoverbg">⧉</button>
-              <button onclick="togglePinMessage('${m.id}')" title="${m.pinned ? 'Unpin' : 'Pin'}" class="w-6 h-6 rounded-md bg-elevated border border-borderline text-[11px] hover:bg-hoverbg">📌</button>
-              ${isOut ? `<button onclick="deleteMessage('${m.id}')" title="Delete" class="w-6 h-6 rounded-md bg-elevated border border-borderline text-[11px] text-[#FF3B30] hover:bg-hoverbg">🗑</button>` : ''}
+              <button onclick="toggleReaction('${m.id}','like')" title="Like" class="w-6 h-6 rounded-md flex items-center justify-center bg-elevated border border-borderline text-[11px] hover:bg-hoverbg">${icon('like', 'w-3 h-3')}</button>
+              <button onclick="startReply('${m.id}')" title="Reply" class="w-6 h-6 rounded-md flex items-center justify-center bg-elevated border border-borderline text-[11px] hover:bg-hoverbg">${icon('reply', 'w-3 h-3')}</button>
+              ${isOut && m.type !== 'voice' ? `<button onclick="startEditMessage('${m.id}')" title="Edit" class="w-6 h-6 rounded-md flex items-center justify-center bg-elevated border border-borderline text-[11px] hover:bg-hoverbg">${icon('edit', 'w-3 h-3')}</button>` : ''}
+              <button onclick="copyMessageText('${m.id}')" title="Copy" class="w-6 h-6 rounded-md flex items-center justify-center bg-elevated border border-borderline text-[11px] hover:bg-hoverbg">${icon('copy', 'w-3 h-3')}</button>
+              <button onclick="togglePinMessage('${m.id}')" title="${m.pinned ? 'Unpin' : 'Pin'}" class="w-6 h-6 rounded-md flex items-center justify-center bg-elevated border border-borderline text-[11px] hover:bg-hoverbg">${icon('pin', 'w-3 h-3')}</button>
+              ${isOut ? `<button onclick="deleteMessage('${m.id}')" title="Delete" class="w-6 h-6 rounded-md flex items-center justify-center bg-elevated border border-borderline text-[11px] text-[#FF3B30] hover:bg-hoverbg">${icon('trash', 'w-3 h-3')}</button>` : ''}
               <button onclick="convertMessageToTask('${m.id}')" class="flex items-center gap-1 px-2 py-1 rounded-md bg-elevated border border-borderline text-[11px] font-medium text-accent hover:bg-hoverbg transition-colors">+ Task</button>
             </div>
           </div>
@@ -1787,7 +1819,7 @@
     document.getElementById('attachDocBtn').addEventListener('click', () => {
       attachMenu.classList.add('hidden');
       const ch = getActiveChannel();
-      state.messages.push({ id: 'doc-' + Date.now(), channelId: ch.id, author: 'you', time: getNowTime(), text: '📎 Shared file: Acme_Spec_v2.4.pdf (1.2 MB)', receipt: 'read' });
+      state.messages.push({ id: 'doc-' + Date.now(), channelId: ch.id, author: 'you', time: getNowTime(), text: 'Shared file: Acme_Spec_v2.4.pdf (1.2 MB)', receipt: 'read' });
       renderAll(); scrollToBottom(); showToast('Document shared');
     });
     document.getElementById('attachQuickTaskBtn').addEventListener('click', () => { attachMenu.classList.add('hidden'); openTaskBuilderModal('', 'you'); });
