@@ -1,0 +1,2070 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ekthalo — Chat, Channels, Projects &amp; Mail in one place</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'SF Pro Text', 'sans-serif'] },
+          colors: {
+            rail: 'var(--bg-rail)',
+            sidebar: 'var(--bg-sidebar)',
+            canvas: 'var(--bg-canvas)',
+            elevated: 'var(--bg-elevated)',
+            borderline: 'var(--border-hairline)',
+            hoverbg: 'var(--bg-hover)',
+            txt: 'var(--text-primary)',
+            txtmuted: 'var(--text-muted)',
+            txtsubtle: 'var(--text-subtle)',
+            accent: '#007AFF',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      --bg-rail: #EBEBEF;
+      --bg-sidebar: #F5F5F7;
+      --bg-canvas: #FFFFFF;
+      --bg-elevated: #FBFBFD;
+      --border-hairline: #E5E5EA;
+      --bg-hover: rgba(0, 0, 0, 0.045);
+      --text-primary: #111113;
+      --text-muted: #52525B;
+      --text-subtle: #8E8E93;
+    }
+    html.dark {
+      --bg-rail: #101012;
+      --bg-sidebar: #161618;
+      --bg-canvas: #1C1C1E;
+      --bg-elevated: #242426;
+      --border-hairline: #2C2C2E;
+      --bg-hover: rgba(255, 255, 255, 0.06);
+      --text-primary: #F5F5F7;
+      --text-muted: #A1A1AA;
+      --text-subtle: #71717A;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .tracking-heading { letter-spacing: -0.015em; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-hairline); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--text-subtle); }
+    @keyframes wavePulse {
+      0%, 100% { transform: scaleY(0.45); opacity: 0.7; }
+      50% { transform: scaleY(1); opacity: 1; }
+    }
+    .wave-playing span { animation: wavePulse 0.85s ease-in-out infinite; }
+    @keyframes typingDot {
+      0%, 80%, 100% { opacity: 0.3; transform: translateY(0); }
+      40% { opacity: 1; transform: translateY(-2px); }
+    }
+    .typing-dot { animation: typingDot 1.2s infinite ease-in-out; }
+    .typing-dot:nth-child(2) { animation-delay: 0.15s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.3s; }
+    @keyframes speakRing {
+      0%, 100% { box-shadow: 0 0 0 2px rgba(52, 199, 89, 0.85); }
+      50% { box-shadow: 0 0 0 4px rgba(52, 199, 89, 0.2); }
+    }
+    .speaking-ring { animation: speakRing 1.4s ease-in-out infinite; }
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(6px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-in { animation: modalIn 150ms cubic-bezier(0.16, 1, 0.3, 1); }
+
+    /* Rich Message Formatting: Markdown, Code Highlight & Auto-Tables */
+    .md-body p { margin: 0.25rem 0; }
+    .md-body p:first-child { margin-top: 0; }
+    .md-body p:last-child { margin-bottom: 0; }
+    .md-body strong { font-weight: 600; }
+    .md-body em { font-style: italic; }
+    .md-body a { color: #007AFF; text-decoration: underline; text-underline-offset: 2px; }
+    .md-body code.inline-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.85em;
+      padding: 0.1rem 0.35rem;
+      border-radius: 5px;
+      background: var(--bg-sidebar);
+      border: 1px solid var(--border-hairline);
+    }
+    .md-body.in-bubble code.inline-code {
+      background: rgba(255, 255, 255, 0.2);
+      border-color: rgba(255, 255, 255, 0.25);
+      color: #fff;
+    }
+    .md-body.in-bubble a { color: #fff; }
+    .md-body ul { list-style: disc; padding-left: 1.25rem; margin: 0.25rem 0; }
+    .md-body pre.code-block {
+      margin: 0.45rem 0;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #141416;
+      border: 1px solid #2C2C2E;
+      color: #E4E4E7;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+    .md-body pre.code-block code { display: block; padding: 0.65rem 0.85rem; overflow-x: auto; }
+    .tok-kw { color: #C084FC; font-weight: 500; }
+    .tok-str { color: #86EFAC; }
+    .tok-num { color: #FBBF24; }
+    .tok-cmt { color: #71717A; font-style: italic; }
+    .tok-fn { color: #60A5FA; }
+    .auto-table-wrap {
+      margin: 0.4rem 0;
+      overflow-x: auto;
+      border-radius: 10px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+    }
+    .auto-table-wrap table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    .auto-table-wrap th {
+      text-align: left;
+      font-weight: 600;
+      padding: 6px 10px;
+      background: var(--bg-sidebar);
+      border-bottom: 1px solid var(--border-hairline);
+      white-space: nowrap;
+    }
+    .auto-table-wrap td {
+      padding: 6px 10px;
+      border-bottom: 1px solid var(--border-hairline);
+      white-space: nowrap;
+    }
+    .auto-table-wrap tr:last-child td { border-bottom: none; }
+  </style>
+</head>
+<body class="h-screen w-screen flex flex-col select-none sm:select-auto">
+
+  <!-- TOP WINDOW BAR -->
+  <header class="h-11 shrink-0 bg-sidebar border-b border-borderline px-3 flex items-center justify-between gap-2 z-20">
+    <div class="flex items-center gap-2 min-w-0">
+      <div class="hidden sm:flex items-center gap-1.5 mr-1">
+        <span class="w-2.5 h-2.5 rounded-full bg-[#FF5F57] border border-black/10"></span>
+        <span class="w-2.5 h-2.5 rounded-full bg-[#FEBC2E] border border-black/10"></span>
+        <span class="w-2.5 h-2.5 rounded-full bg-[#28C840] border border-black/10"></span>
+      </div>
+      <button id="toggleSidebarBtn" title="Toggle Left Sidebar" class="p-1.5 rounded-md hover:bg-hoverbg text-txtmuted transition-colors">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"></rect><line x1="9" y1="3" x2="9" y2="21"></line></svg>
+      </button>
+      <div class="flex items-center gap-1.5 text-[12.5px] font-semibold tracking-heading truncate">
+        <span id="topBarGuildBadge" class="w-4 h-4 rounded bg-accent text-white text-[9px] flex items-center justify-center font-bold">A</span>
+        <span id="topBarGuildName" class="truncate">Acme Core</span>
+        <span class="text-txtsubtle font-normal hidden sm:inline">/</span>
+        <span id="topBarContext" class="text-txtmuted font-medium truncate hidden sm:inline">#gpui-engine</span>
+      </div>
+    </div>
+
+    <!-- Center Quick Command Trigger -->
+    <button id="openCmdPaletteBtn" class="hidden md:flex items-center gap-2 px-3 py-1 rounded-md bg-canvas border border-borderline text-[11.5px] text-txtsubtle hover:text-txt hover:border-accent/40 transition-colors w-72 justify-between">
+      <span class="flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        Jump to chat, mail, task, or guild…
+      </span>
+      <kbd class="text-[10px] px-1.5 py-0.5 rounded bg-sidebar border border-borderline text-txtmuted font-medium tabular-nums">⌘K</kbd>
+    </button>
+
+    <!-- Right Controls -->
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button id="openEmailModalBtn" title="Compose Email (Company / Google / Personal)" class="flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-borderline bg-canvas hover:bg-hoverbg text-[11.5px] font-medium text-txt transition-colors">
+        <svg class="w-3.5 h-3.5 text-[#34C759]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+        <span class="hidden sm:inline">Compose</span>
+      </button>
+      <button id="mobileToggleBtn" class="flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-borderline bg-canvas text-[11.5px] font-medium hover:bg-hoverbg transition-colors">
+        <svg class="w-3.5 h-3.5 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="6" y="2" width="12" height="20" rx="2.5"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
+        <span id="mobileToggleLabel" class="hidden sm:inline">Mobile KMP</span>
+      </button>
+      <button id="themeToggleBtn" title="Toggle Light/Dark Mode" class="p-1.5 rounded-md border border-borderline bg-canvas hover:bg-hoverbg text-txtmuted transition-colors">
+        <svg class="w-3.5 h-3.5 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+        <svg class="w-3.5 h-3.5 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+      </button>
+      <button id="toggleInspectorBtn" title="Toggle Right Inspector" class="p-1.5 rounded-md hover:bg-hoverbg text-txtmuted transition-colors">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"></rect><line x1="15" y1="3" x2="15" y2="21"></line></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- DESKTOP 4-LAYER UNIFIED SHELL -->
+  <div id="desktopShell" class="flex-1 min-h-0 flex overflow-hidden">
+
+    <!-- GUILD RAIL (52px) -->
+    <nav id="guildRail" class="w-[52px] shrink-0 bg-rail border-r border-borderline flex flex-col items-center py-2.5 gap-2 overflow-y-auto">
+      <div id="guildList" class="flex flex-col items-center gap-2"></div>
+      <div class="w-6 h-px bg-borderline my-0.5"></div>
+      <button id="railMailShortcutBtn" title="Unified Mail Inbox" class="w-9 h-9 rounded-xl bg-canvas border border-borderline hover:border-accent text-txtmuted hover:text-accent flex items-center justify-center transition-all relative">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+        <span id="railMailUnreadDot" class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#34C759] border-2 border-rail"></span>
+      </button>
+      <button id="addGuildBtn" title="Add Server / Workspace" class="w-9 h-9 rounded-xl border border-dashed border-borderline hover:border-accent text-txtsubtle hover:text-accent flex items-center justify-center text-[16px] transition-colors">+</button>
+    </nav>
+
+    <!-- LEFT SIDEBAR (242px collapsible) -->
+    <aside id="leftSidebar" class="w-[242px] shrink-0 bg-sidebar border-r border-borderline flex flex-col overflow-hidden transition-all duration-200">
+      <div class="p-2.5 border-b border-borderline">
+        <div class="flex items-center justify-between px-1.5 py-1">
+          <div class="min-w-0">
+            <div id="sidebarGuildTitle" class="text-[13px] font-semibold tracking-heading truncate">Acme Core</div>
+            <div id="sidebarGuildSub" class="text-[10.5px] text-txtsubtle truncate">Chat · Discord · Projects · Mail</div>
+          </div>
+          <span class="w-2 h-2 rounded-full bg-[#34C759] shrink-0" title="All systems online"></span>
+        </div>
+
+        <!-- Pinned Focus / Today Counter -->
+        <button id="focusBtn" class="mt-1.5 w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-canvas border border-borderline hover:border-accent/50 transition-colors">
+          <span class="flex items-center gap-2 text-[12px] font-medium">
+            <span class="w-2 h-2 rounded-full bg-accent"></span>
+            Focus / Today
+          </span>
+          <span id="focusBadgeCount" class="text-[11px] font-semibold text-accent tabular-nums">3</span>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-2 space-y-4">
+        <div>
+          <div class="px-2 mb-1 flex items-center justify-between">
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-txtsubtle">Text Channels</span>
+            <button id="addChannelBtn" title="New Channel" class="text-[12px] text-txtsubtle hover:text-accent leading-none">+</button>
+          </div>
+          <div id="workNavList" class="space-y-0.5"></div>
+        </div>
+
+        <div>
+          <div class="px-2 mb-1 flex items-center justify-between">
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-txtsubtle">Voice Channels</span>
+          </div>
+          <div id="voiceNavList" class="space-y-1"></div>
+        </div>
+
+        <div>
+          <div class="px-2 mb-1.5 flex items-center justify-between">
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-txtsubtle">Unified Mail</span>
+            <button id="sidebarComposeMailBtn" class="text-[10px] font-medium text-accent hover:underline">+ New</button>
+          </div>
+          <div id="mailFilterPills" class="px-1 mb-1.5 flex items-center gap-1 overflow-x-auto"></div>
+          <div id="mailNavList" class="space-y-0.5"></div>
+        </div>
+
+        <div>
+          <div class="px-2 mb-1 flex items-center justify-between">
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-txtsubtle">Personal Chats</span>
+          </div>
+          <div id="dmNavList" class="space-y-0.5"></div>
+        </div>
+      </div>
+
+      <!-- VOICE CONNECTED BAR -->
+      <div id="voiceStatusBar" class="hidden px-2.5 py-2 border-t border-borderline bg-[#34C759]/10">
+        <div class="flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-[11px] font-semibold text-[#34C759] flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#34C759] animate-pulse"></span>
+              Voice Connected
+            </div>
+            <div id="voiceStatusChannel" class="text-[10.5px] text-txtmuted truncate">Lounge</div>
+          </div>
+          <button id="leaveVoiceBtn" title="Disconnect" class="p-1.5 rounded-md hover:bg-hoverbg text-[#FF3B30] transition-colors">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-3.33-2.67m-2.67-3.34a19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"></path><line x1="23" y1="1" x2="1" y2="23"></line></svg>
+          </button>
+        </div>
+        <div class="mt-1.5 grid grid-cols-3 gap-1">
+          <button id="voiceMuteBtn" class="py-1 rounded-md border border-borderline bg-canvas text-[10px] font-medium hover:bg-hoverbg">Mute</button>
+          <button id="voiceDeafenBtn" class="py-1 rounded-md border border-borderline bg-canvas text-[10px] font-medium hover:bg-hoverbg">Deafen</button>
+          <button id="voiceShareBtn" class="py-1 rounded-md border border-borderline bg-canvas text-[10px] font-medium hover:bg-hoverbg">Share</button>
+        </div>
+      </div>
+
+      <!-- USER FOOTER -->
+      <div class="p-2 border-t border-borderline flex items-center gap-2">
+        <div class="w-7 h-7 rounded-full bg-[#1C1C1E] dark:bg-white dark:text-[#1C1C1E] text-white text-[10px] font-semibold flex items-center justify-center shrink-0">YU</div>
+        <div class="min-w-0 flex-1">
+          <div class="text-[12px] font-medium truncate">You</div>
+          <div class="text-[10px] text-[#34C759] flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-[#34C759]"></span>Online · Admin</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CENTER PRIMARY CANVAS -->
+    <main class="flex-1 min-w-0 bg-canvas flex flex-col relative overflow-hidden">
+      <!-- Chat / Mail Header -->
+      <div id="chatHeader" class="h-12 shrink-0 px-4 border-b border-borderline flex items-center justify-between gap-2 bg-canvas">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div id="chatHeaderAvatar" class="w-7 h-7 rounded-full text-white text-[10.5px] font-semibold items-center justify-center shrink-0 relative hidden"></div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h1 id="chatHeaderTitle" class="text-[14px] font-semibold tracking-heading truncate">#gpui-engine</h1>
+              <span id="chatHeaderBadge" class="text-[10.5px] px-1.5 py-0.5 rounded bg-sidebar border border-borderline text-txtsubtle font-medium tabular-nums hidden sm:inline">2 open</span>
+            </div>
+            <p id="chatHeaderSub" class="text-[11px] text-txtsubtle truncate">Core Engine · GPUI/Rust desktop split view</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="headerSearchToggleBtn" title="Search in conversation" class="p-1.5 rounded-md hover:bg-hoverbg text-txtmuted transition-colors">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          </button>
+          <button id="headerMailReplyBtn" class="hidden px-2.5 py-1 rounded-md border border-borderline bg-elevated text-[11.5px] font-medium text-accent hover:bg-hoverbg transition-colors">Reply All</button>
+          <button id="headerInspectorBtn" class="px-2.5 py-1 rounded-md border border-borderline bg-elevated text-[11.5px] font-medium hover:bg-hoverbg transition-colors">Inspector</button>
+        </div>
+      </div>
+
+      <!-- Inline Search Strip (collapsible) -->
+      <div id="inChatSearchBar" class="hidden px-4 py-1.5 border-b border-borderline bg-elevated flex items-center gap-2">
+        <svg class="w-3.5 h-3.5 text-txtsubtle shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <input id="inChatSearchInput" type="text" placeholder="Filter messages in this conversation…" class="flex-1 bg-transparent text-[12.5px] text-txt placeholder:text-txtsubtle focus:outline-none" />
+        <button id="closeInChatSearchBtn" class="text-[11px] text-txtsubtle hover:text-txt px-1.5 py-0.5 rounded hover:bg-hoverbg">Done</button>
+      </div>
+
+      <!-- Messages / Email Thread Stream -->
+      <div id="messagesContainer" class="flex-1 overflow-y-auto px-4 sm:px-6 py-5">
+        <div id="messagesInner" class="max-w-[700px] mx-auto space-y-3"></div>
+      </div>
+
+      <!-- Bottom-Anchored Smart Floating Composer -->
+      <div class="shrink-0 px-4 sm:px-6 pb-4 pt-1 bg-canvas">
+        <div class="max-w-[700px] mx-auto relative">
+
+          <!-- Slash Command / Real-time @Mention / /assign Popover -->
+          <div id="composerPopover" class="hidden animate-in absolute bottom-full left-0 mb-2 w-72 bg-elevated border border-borderline rounded-xl p-1.5 z-20">
+            <div id="popoverHeader" class="px-2 py-1 text-[10.5px] font-semibold uppercase tracking-wider text-txtsubtle">Commands</div>
+            <div id="popoverList" class="space-y-0.5"></div>
+          </div>
+
+          <!-- Attach Menu Popover -->
+          <div id="attachMenuPopover" class="hidden animate-in absolute bottom-full left-0 mb-2 w-64 bg-elevated border border-borderline rounded-2xl p-1.5 z-30">
+            <div class="px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-wider text-txtsubtle">Attach &amp; Actions</div>
+            <button id="attachPhotosBtn" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-hoverbg text-left transition-colors">
+              <span class="w-7 h-7 rounded-lg bg-accent/10 text-accent flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+              </span>
+              <div>
+                <div class="text-[12.5px] font-medium text-txt">Photos &amp; Images</div>
+                <div class="text-[10.5px] text-txtsubtle">Upload from device</div>
+              </div>
+            </button>
+            <button id="attachSampleBtn" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-hoverbg text-left transition-colors">
+              <span class="w-7 h-7 rounded-lg bg-[#5E5CE6]/10 text-[#5E5CE6] flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+              </span>
+              <div>
+                <div class="text-[12.5px] font-medium text-txt">Sample Mockups</div>
+                <div class="text-[10.5px] text-txtsubtle">Open 3 built-in images in editor</div>
+              </div>
+            </button>
+            <button id="attachDocBtn" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-hoverbg text-left transition-colors">
+              <span class="w-7 h-7 rounded-lg bg-[#FF9500]/10 text-[#FF9500] flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+              </span>
+              <div>
+                <div class="text-[12.5px] font-medium text-txt">Document / File</div>
+                <div class="text-[10.5px] text-txtsubtle">Share spec or PDF</div>
+              </div>
+            </button>
+            <button id="attachEmailBtn" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-hoverbg text-left transition-colors">
+              <span class="w-7 h-7 rounded-lg bg-[#34C759]/10 text-[#34C759] flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+              </span>
+              <div>
+                <div class="text-[12.5px] font-medium text-txt">Compose Email</div>
+                <div class="text-[10.5px] text-txtsubtle">Company, Google, or Personal</div>
+              </div>
+            </button>
+            <div class="my-1 border-t border-borderline"></div>
+            <button id="attachQuickTaskBtn" class="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl hover:bg-hoverbg text-left transition-colors">
+              <span class="w-7 h-7 rounded-lg bg-sidebar border border-borderline text-accent flex items-center justify-center shrink-0">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+              </span>
+              <span class="text-[12.5px] font-medium text-txt">Quick Task (Multi-List)</span>
+            </button>
+          </div>
+
+          <input id="mediaFileInput" type="file" accept="image/*" multiple class="hidden" />
+
+          <!-- Reply Preview Chip -->
+          <div id="replyPreviewBar" class="hidden mb-2 px-3 py-1.5 rounded-xl bg-elevated border border-borderline flex items-center justify-between gap-2 text-[11.5px]">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-1 h-4 rounded-full bg-accent shrink-0"></span>
+              <span class="text-txtsubtle shrink-0">Replying to</span>
+              <span id="replyPreviewText" class="text-txt font-medium truncate"></span>
+            </div>
+            <button id="cancelReplyBtn" type="button" class="text-txtsubtle hover:text-txt">✕</button>
+          </div>
+
+          <!-- Inline Multi-List Task Draft Strip -->
+          <div id="taskDraftBar" class="hidden animate-in mb-2 bg-elevated border border-accent/40 rounded-2xl px-3 py-2 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="text-[10.5px] font-semibold uppercase tracking-wider text-accent">Task Draft</span>
+                <span class="text-[10.5px] text-txtsubtle truncate">Type title below &amp; press Enter</span>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <select id="taskDraftAssignee" class="bg-canvas border border-borderline rounded-md px-1.5 py-0.5 text-[10.5px] text-txt focus:outline-none focus:border-accent">
+                  <option value="you">You</option>
+                  <option value="maya">Maya</option>
+                  <option value="alex">Alex</option>
+                  <option value="rohan">Rohan</option>
+                </select>
+                <select id="taskDraftDue" class="bg-canvas border border-borderline rounded-md px-1.5 py-0.5 text-[10.5px] text-txt tabular-nums focus:outline-none focus:border-accent">
+                  <option value="Today">Today</option>
+                  <option value="Tomorrow">Tomorrow</option>
+                  <option value="Fri">Fri</option>
+                  <option value="Next Sprint">Next Sprint</option>
+                </select>
+                <button id="cancelTaskDraftBtn" type="button" title="Cancel task draft" class="w-5 h-5 rounded hover:bg-hoverbg text-txtsubtle hover:text-txt text-[11px] flex items-center justify-center">✕</button>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+              <div id="taskDraftLists" class="flex items-center gap-1 shrink-0"></div>
+              <div class="flex items-center gap-1 shrink-0 ml-1">
+                <input id="quickNewListInput" type="text" placeholder="+ list" class="w-20 bg-canvas border border-borderline rounded-full px-2 py-0.5 text-[10.5px] focus:outline-none focus:border-accent" />
+                <button id="quickAddListBtn" type="button" class="px-2 py-0.5 rounded-full bg-sidebar border border-borderline text-[10.5px] font-medium hover:bg-hoverbg">Add</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Inline Email Draft Strip (replaces modal) -->
+          <div id="emailDraftBar" class="hidden animate-in mb-2 bg-elevated border border-[#34C759]/40 rounded-2xl px-3 py-2.5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="text-[10.5px] font-semibold uppercase tracking-wider text-[#34C759]">New Email</span>
+                <select id="emailFromSelect" class="bg-canvas border border-borderline rounded-md px-1.5 py-0.5 text-[10.5px] text-txt focus:outline-none focus:border-accent">
+                  <option value="company">Company · you@acme.studio</option>
+                  <option value="google">Google · you@gmail.com</option>
+                  <option value="personal">Personal · you@icloud.com</option>
+                </select>
+              </div>
+              <button id="cancelEmailDraftBtn" type="button" title="Cancel email draft" class="w-5 h-5 rounded hover:bg-hoverbg text-txtsubtle hover:text-txt text-[11px] flex items-center justify-center shrink-0">✕</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+              <input id="emailToInput" type="email" placeholder="To: maya@acme.studio" class="bg-canvas border border-borderline rounded-lg px-2.5 py-1 text-[12px] text-txt placeholder:text-txtsubtle focus:outline-none focus:border-accent" />
+              <input id="emailSubjectInput" type="text" placeholder="Subject" class="bg-canvas border border-borderline rounded-lg px-2.5 py-1 text-[12px] text-txt placeholder:text-txtsubtle focus:outline-none focus:border-accent" />
+            </div>
+            <div class="flex items-center justify-between text-[10.5px] text-txtsubtle px-0.5">
+              <span>Write your email body in the composer below &amp; press <kbd class="px-1 py-0.5 rounded bg-sidebar border border-borderline text-[9.5px]">Enter</kbd> to send</span>
+            </div>
+          </div>
+
+          <!-- Floating Pill -->
+          <div id="composerDefaultRow" class="bg-elevated border border-borderline focus-within:border-accent rounded-2xl px-3 py-2 flex items-end gap-2 transition-colors">
+            <button id="attachMenuBtn" title="Attach Media, File, or Email" class="w-7 h-7 rounded-full text-txtmuted hover:text-txt hover:bg-hoverbg flex items-center justify-center transition-colors shrink-0 mb-0.5">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            </button>
+            <textarea id="composerInput" rows="1" placeholder="Message #gpui-engine · Markdown, code, CSV/TSV table, /task, /mail" class="flex-1 bg-transparent text-[13.5px] text-txt placeholder:text-txtsubtle focus:outline-none py-1 min-w-0 resize-none max-h-36 leading-snug"></textarea>
+            <button id="recordAudioBtn" title="Record Voice Note" class="w-7 h-7 rounded-full text-txtmuted hover:text-txt hover:bg-hoverbg flex items-center justify-center transition-colors shrink-0 mb-0.5">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
+            </button>
+            <button id="sendMsgBtn" title="Send" class="w-7 h-7 rounded-full bg-accent text-white flex items-center justify-center hover:opacity-90 transition-opacity shrink-0 mb-0.5">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+            </button>
+          </div>
+
+          <!-- Inline Audio Recording Pill -->
+          <div id="composerRecordingRow" class="hidden bg-elevated border border-[#FF3B30]/40 rounded-2xl px-3 py-2 flex items-center gap-3 transition-colors">
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="w-2.5 h-2.5 rounded-full bg-[#FF3B30] animate-pulse"></span>
+              <span id="recordingTimer" class="text-[12.5px] font-semibold tabular-nums text-txt w-9">0:00</span>
+            </div>
+            <div class="flex-1 flex items-center justify-center gap-[3px] h-5 overflow-hidden wave-playing">
+              <span class="w-[2.5px] rounded-full bg-[#FF3B30]" style="height:45%; animation-delay:0.00s"></span>
+              <span class="w-[2.5px] rounded-full bg-[#FF3B30]" style="height:85%; animation-delay:0.07s"></span>
+              <span class="w-[2.5px] rounded-full bg-[#FF3B30]" style="height:55%; animation-delay:0.14s"></span>
+              <span class="w-[2.5px] rounded-full bg-[#FF3B30]" style="height:95%; animation-delay:0.21s"></span>
+              <span class="w-[2.5px] rounded-full bg-[#FF3B30]" style="height:40%; animation-delay:0.28s"></span>
+              <span class="w-[2.5px] rounded-full bg-[#FF3B30]" style="height:75%; animation-delay:0.35s"></span>
+              <span class="w-[2.5px] rounded-full bg-[#FF3B30]" style="height:90%; animation-delay:0.42s"></span>
+              <span class="w-[2.5px] rounded-full bg-[#FF3B30]" style="height:50%; animation-delay:0.49s"></span>
+              <span class="w-[2.5px] rounded-full bg-[#FF3B30]" style="height:70%; animation-delay:0.56s"></span>
+              <span class="w-[2.5px] rounded-full bg-[#FF3B30]" style="height:85%; animation-delay:0.63s"></span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button id="cancelRecordingBtn" title="Cancel Recording" class="w-7 h-7 rounded-full hover:bg-hoverbg text-[#FF3B30] flex items-center justify-center transition-colors">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>
+              </button>
+              <button id="sendRecordingBtn" title="Send Voice Note" class="w-7 h-7 rounded-full bg-accent text-white flex items-center justify-center hover:opacity-90 transition-opacity">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="mt-1.5 px-2 flex items-center justify-between text-[10.5px] text-txtsubtle">
+            <span>Commands: <strong class="font-medium text-txtmuted">/task</strong> · <strong class="font-medium text-txtmuted">/assign</strong> · <strong class="font-medium text-txtmuted">/mail</strong> · <strong class="font-medium text-txtmuted">/project</strong></span>
+            <span>Press <kbd class="px-1 py-0.5 rounded bg-sidebar border border-borderline text-[9.5px]">⌘K</kbd> to switch</span>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- RIGHT CONTEXTUAL INSPECTOR (340px toggleable) -->
+    <aside id="rightInspector" class="w-[340px] shrink-0 bg-elevated border-l border-borderline flex flex-col overflow-hidden transition-all duration-200 hidden lg:flex">
+      <div class="p-3 border-b border-borderline space-y-2.5">
+        <div class="flex items-center justify-between">
+          <div class="min-w-0">
+            <div id="inspectorTitle" class="text-[13px] font-semibold tracking-heading truncate">Core Engine</div>
+            <div id="inspectorSubtitle" class="text-[11px] text-txtsubtle truncate">Project Sprint Inspector</div>
+          </div>
+          <button id="closeInspectorBtn" class="p-1 rounded hover:bg-hoverbg text-txtsubtle">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+        <div id="inspectorTabs" class="grid grid-cols-4 gap-1 p-0.5 rounded-lg bg-sidebar border border-borderline"></div>
+      </div>
+      <div id="inspectorBody" class="flex-1 overflow-y-auto p-3 space-y-2"></div>
+    </aside>
+  </div>
+
+  <!-- MOBILE KMP PREVIEW SHELL -->
+  <div id="mobileShell" class="flex-1 min-h-0 bg-sidebar flex items-center justify-center p-4 overflow-y-auto hidden">
+    <div class="w-[360px] max-w-full h-[680px] max-h-[85vh] bg-canvas border-[6px] border-[#1C1C1E] dark:border-[#2C2C2E] rounded-[36px] flex flex-col overflow-hidden relative">
+      <div class="h-8 shrink-0 px-5 flex items-center justify-between text-[11px] font-semibold tabular-nums border-b border-borderline/60">
+        <span>9:41</span>
+        <span class="w-16 h-4 rounded-full bg-[#1C1C1E] dark:bg-black"></span>
+        <span>5G</span>
+      </div>
+      <div id="mobileBody" class="flex-1 min-h-0 overflow-y-auto p-3 flex flex-col"></div>
+      <nav class="h-14 shrink-0 border-t border-borderline bg-sidebar grid grid-cols-4">
+        <button data-mtab="chats" class="mobile-tab-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium text-accent">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+          <span>Chats</span>
+        </button>
+        <button data-mtab="mail" class="mobile-tab-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium text-txtsubtle">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+          <span>Mail</span>
+        </button>
+        <button data-mtab="tasks" class="mobile-tab-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium text-txtsubtle">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+          <span>Tasks</span>
+        </button>
+        <button data-mtab="projects" class="mobile-tab-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium text-txtsubtle">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect></svg>
+          <span>Guilds</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- COMMAND PALETTE (⌘K) -->
+  <div id="cmdPaletteModal" class="fixed inset-0 z-40 bg-black/40 backdrop-blur-[2px] flex items-start justify-center pt-[14vh] px-4 hidden">
+    <div class="animate-in w-full max-w-lg bg-elevated border border-borderline rounded-2xl overflow-hidden">
+      <div class="flex items-center gap-2.5 px-3.5 py-2.5 border-b border-borderline">
+        <svg class="w-4 h-4 text-txtsubtle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <input id="cmdSearchInput" type="text" placeholder="Search channels, emails, voice rooms, or actions…" class="flex-1 bg-transparent text-[13.5px] text-txt placeholder:text-txtsubtle focus:outline-none" />
+        <button id="closeCmdBtn" class="text-[10.5px] px-1.5 py-0.5 rounded bg-sidebar border border-borderline text-txtsubtle">Esc</button>
+      </div>
+      <div id="cmdList" class="max-h-72 overflow-y-auto p-1.5 space-y-0.5"></div>
+    </div>
+  </div>
+
+  <!-- UNIFIED EMAIL COMPOSER MODAL -->
+  <div id="emailModal" class="fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px] flex items-center justify-center p-4 hidden">
+    <div class="animate-in w-full max-w-md bg-elevated border border-borderline rounded-2xl overflow-hidden text-txt">
+      <div class="px-4 py-3 border-b border-borderline flex items-center justify-between">
+        <div>
+          <div class="text-[13.5px] font-semibold tracking-heading">Compose Unified Email</div>
+          <div class="text-[11px] text-txtsubtle">Send via Company, Google, or Personal account</div>
+        </div>
+        <button id="closeEmailModalBtn" class="w-7 h-7 rounded-full hover:bg-hoverbg flex items-center justify-center text-txtsubtle">✕</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <div>
+          <label class="block text-[11px] font-medium text-txtsubtle mb-1">From Account</label>
+          <select id="emailFromSelect" class="w-full bg-canvas border border-borderline rounded-xl px-3 py-2 text-[12.5px] focus:outline-none focus:border-accent">
+            <option value="company">Company · you@acme.studio</option>
+            <option value="google">Google · you@gmail.com</option>
+            <option value="personal">Personal · you@icloud.com</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-medium text-txtsubtle mb-1">To</label>
+          <input id="emailToInput" type="email" placeholder="maya@acme.studio" class="w-full bg-canvas border border-borderline rounded-xl px-3 py-2 text-[13px] focus:outline-none focus:border-accent" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-medium text-txtsubtle mb-1">Subject</label>
+          <input id="emailSubjectInput" type="text" placeholder="Sprint update & design review" class="w-full bg-canvas border border-borderline rounded-xl px-3 py-2 text-[13px] focus:outline-none focus:border-accent" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-medium text-txtsubtle mb-1">Message</label>
+          <textarea id="emailBodyInput" rows="4" placeholder="Write your email…" class="w-full bg-canvas border border-borderline rounded-xl px-3 py-2 text-[13px] focus:outline-none focus:border-accent resize-none"></textarea>
+        </div>
+      </div>
+      <div class="px-4 py-3 border-t border-borderline bg-sidebar flex items-center justify-end gap-2">
+        <button id="cancelEmailBtn" class="px-3 py-1.5 rounded-lg border border-borderline bg-canvas text-[12px] font-medium hover:bg-hoverbg">Cancel</button>
+        <button id="sendEmailSubmitBtn" class="px-3.5 py-1.5 rounded-lg bg-accent text-white text-[12px] font-medium hover:opacity-90">Send &amp; Open Thread</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- WHATSAPP-STYLE MEDIA EDITOR MODAL -->
+  <div id="mediaEditorModal" class="fixed inset-0 z-50 bg-[#121214]/95 backdrop-blur-md flex flex-col text-white hidden">
+    <div class="h-14 shrink-0 px-4 border-b border-white/10 flex items-center justify-between gap-2 overflow-x-auto">
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="editorCloseBtn" title="Close" class="w-8 h-8 rounded-full hover:bg-white/10 flex items-center justify-center transition-colors">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+        <span class="text-[13px] font-semibold tracking-heading hidden sm:inline">Media Editor</span>
+      </div>
+      <div class="flex items-center gap-1 bg-white/5 border border-white/10 rounded-full px-1.5 py-1 shrink-0">
+        <button id="editorAddTextBtn" class="px-2.5 py-1 rounded-full text-[11.5px] font-medium flex items-center gap-1 hover:bg-white/10 transition-colors"><span>T</span><span class="hidden md:inline">Text</span></button>
+        <button id="editorCropCycleBtn" class="px-2.5 py-1 rounded-full text-[11.5px] font-medium flex items-center gap-1 hover:bg-white/10 transition-colors"><span id="editorCropLabel" class="tabular-nums">Free</span></button>
+        <button id="editorRotateBtn" class="px-2.5 py-1 rounded-full text-[11.5px] font-medium hover:bg-white/10 transition-colors">↻ <span class="hidden md:inline">Rotate</span></button>
+        <button id="editorUndoBtn" class="px-2.5 py-1 rounded-full text-[11.5px] font-medium hover:bg-white/10 transition-colors">↶ <span class="hidden md:inline">Undo</span></button>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="hidden sm:flex items-center gap-1.5">
+          <button data-color="#FFFFFF" class="editor-color-btn w-5 h-5 rounded-full bg-white border-2 border-accent"></button>
+          <button data-color="#007AFF" class="editor-color-btn w-5 h-5 rounded-full bg-[#007AFF] border-2 border-transparent"></button>
+          <button data-color="#FF3B30" class="editor-color-btn w-5 h-5 rounded-full bg-[#FF3B30] border-2 border-transparent"></button>
+          <button data-color="#34C759" class="editor-color-btn w-5 h-5 rounded-full bg-[#34C759] border-2 border-transparent"></button>
+          <button data-color="#FFD60A" class="editor-color-btn w-5 h-5 rounded-full bg-[#FFD60A] border-2 border-transparent"></button>
+        </div>
+        <input id="editorBrushSize" type="range" min="2" max="18" value="5" class="w-16 accent-[#007AFF] hidden lg:block" title="Brush size" />
+      </div>
+    </div>
+    <div class="flex-1 min-h-0 flex flex-col items-center justify-center p-4 overflow-hidden">
+      <div class="relative max-w-full max-h-full flex items-center justify-center rounded-xl overflow-hidden border border-white/10 bg-black/40">
+        <canvas id="editorCanvas" class="max-w-[88vw] max-h-[58vh] block cursor-crosshair touch-none"></canvas>
+        <div id="editorTextLayer" class="absolute inset-0 pointer-events-none"></div>
+        <div id="editorCropFrame" class="absolute pointer-events-none border-2 border-white/90 shadow-[0_0_0_9999px_rgba(0,0,0,0.45)] hidden" style="inset: 10%;"></div>
+      </div>
+      <div id="editorFiltersBar" class="mt-4 flex items-center gap-1.5 overflow-x-auto max-w-full pb-1"></div>
+    </div>
+    <div class="shrink-0 px-4 pb-4 pt-2 border-t border-white/10 bg-[#121214]/90 space-y-2.5">
+      <div id="editorThumbStrip" class="flex items-center justify-center gap-2 overflow-x-auto pb-1 hidden"></div>
+      <div class="max-w-2xl mx-auto flex items-center gap-2.5">
+        <input id="editorCaptionInput" type="text" placeholder="Add a caption..." class="flex-1 bg-white/10 border border-white/15 focus:border-[#007AFF] rounded-full px-4 py-2 text-[13.5px] text-white placeholder:text-white/50 focus:outline-none" />
+        <button id="editorSendBtn" class="w-10 h-10 rounded-full bg-[#007AFF] text-white flex items-center justify-center hover:opacity-90 shrink-0" title="Send Image">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FULLSCREEN IMAGE LIGHTBOX -->
+  <div id="lightboxModal" class="fixed inset-0 z-50 bg-black/95 backdrop-blur-md flex flex-col text-white hidden">
+    <div class="h-14 shrink-0 px-4 border-b border-white/10 flex items-center justify-between gap-2">
+      <button id="lightboxCloseBtn" class="w-8 h-8 rounded-full hover:bg-white/10 flex items-center justify-center">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+      <div class="flex items-center gap-1.5 flex-wrap justify-end">
+        <button id="lightboxZoomOutBtn" class="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/15 text-[12px]">−</button>
+        <span id="lightboxZoomLabel" class="text-[12px] tabular-nums w-12 text-center">100%</span>
+        <button id="lightboxZoomInBtn" class="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/15 text-[12px]">+</button>
+        <button id="lightboxEditResendBtn" class="px-3 py-1 rounded-full bg-white/10 hover:bg-white/15 text-[12px] font-medium">Edit &amp; Resend</button>
+        <button id="lightboxToTaskBtn" class="px-3 py-1 rounded-full bg-[#007AFF] hover:opacity-90 text-[12px] font-medium">Convert to Task</button>
+        <a id="lightboxDownloadBtn" download="acme-media.png" class="px-3 py-1 rounded-full bg-white/10 hover:bg-white/15 text-[12px] font-medium" href="#">Download</a>
+      </div>
+    </div>
+    <div class="flex-1 min-h-0 flex items-center justify-center p-6 overflow-auto">
+      <img id="lightboxImg" src="" alt="Preview" class="max-w-full max-h-full rounded-xl border border-white/10 transition-transform duration-150 origin-center" />
+    </div>
+    <div id="lightboxCaption" class="shrink-0 text-center pb-5 px-6 text-[13px] text-white/80"></div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="pointer-events-none fixed bottom-6 left-1/2 -translate-x-1/2 bg-txt text-canvas text-[12px] font-medium px-3.5 py-2 rounded-full transition-opacity duration-200 z-50 opacity-0"></div>
+
+  <script>
+    function makeSampleSvgUrl(title, subtitle, c1, c2, badge) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="600" viewBox="0 0 960 600">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>
+        <rect width="960" height="600" fill="url(#g)"/>
+        <circle cx="820" cy="110" r="180" fill="rgba(255,255,255,0.10)"/>
+        <rect x="64" y="64" width="832" height="472" rx="28" fill="rgba(18,18,20,0.42)" stroke="rgba(255,255,255,0.22)" stroke-width="2"/>
+        <rect x="108" y="114" width="136" height="32" rx="16" fill="rgba(255,255,255,0.16)"/>
+        <text x="176" y="135" fill="#FFFFFF" font-family="Inter,system-ui,sans-serif" font-size="14" font-weight="600" text-anchor="middle">${badge}</text>
+        <text x="108" y="250" fill="#FFFFFF" font-family="Inter,system-ui,sans-serif" font-size="52" font-weight="700" letter-spacing="-1">${title}</text>
+        <text x="108" y="302" fill="rgba(255,255,255,0.82)" font-family="Inter,system-ui,sans-serif" font-size="24">${subtitle}</text>
+        <rect x="108" y="366" width="260" height="12" rx="6" fill="rgba(255,255,255,0.35)"/>
+        <rect x="108" y="394" width="420" height="12" rx="6" fill="rgba(255,255,255,0.18)"/>
+      </svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    const SAMPLE_PHOTOS = [
+      makeSampleSvgUrl('Core Engine v2.4', 'Virtualized chat spine with hairline borders', '#007AFF', '#5E5CE6', 'DESIGN SPEC'),
+      makeSampleSvgUrl('Dark Mode Tokens', '#161618 / #1C1C1E / #242426 surface scale', '#1C1C1E', '#3A3A3C', 'UI SYSTEM'),
+      makeSampleSvgUrl('Mobile KMP Shell', 'Unified Chat, Discord, Mail & Tasks', '#34C759', '#007AFF', 'MOBILE PREVIEW'),
+    ];
+
+    const EDITOR_FILTERS = [
+      { id: 'original', label: 'Original', css: 'none' },
+      { id: 'vivid',    label: 'Vivid',    css: 'contrast(1.16) saturate(1.38)' },
+      { id: 'mono',     label: 'Mono',     css: 'grayscale(1) contrast(1.12)' },
+      { id: 'warm',     label: 'Warm',     css: 'sepia(0.28) saturate(1.18) brightness(1.03)' },
+      { id: 'cool',     label: 'Cool',     css: 'hue-rotate(18deg) saturate(1.1) contrast(1.05)' },
+    ];
+
+    const MAIL_ACCOUNTS = {
+      company:  { id: 'company',  label: 'Company',  email: 'you@acme.studio', color: '#007AFF' },
+      google:   { id: 'google',   label: 'Google',   email: 'you@gmail.com',   color: '#FF3B30' },
+      personal: { id: 'personal', label: 'Personal', email: 'you@icloud.com',  color: '#34C759' },
+    };
+
+    const state = {
+      activeGuildId: 'g-acme',
+      activeChannelId: 'ch-gpui',
+      mailFilter: 'all',
+      inspectorTab: 'tasks',
+      inspectorListFilter: 'all',
+      inspectorOpen: true,
+      mobileMode: false,
+      mobileTab: 'chats',
+      mobileThreadId: null,
+      playingVoiceId: null,
+      chatSearch: '',
+      replyingTo: null, // { msgId, snippet }
+      editingMessageId: null,
+      voice: { channelId: null, muted: false, deafened: false, sharing: false },
+      recording: { active: false, seconds: 0, intervalId: null, targetChannelId: null, isMobile: false },
+
+      guilds: [
+        { id: 'g-acme',   name: 'Acme Core',     initials: 'A', color: '#007AFF', sub: 'Core Engineering & Mail' },
+        { id: 'g-rust',   name: 'GPUI Rust',     initials: 'R', color: '#5E5CE6', sub: 'Desktop Renderer Guild' },
+        { id: 'g-design', name: 'Design Guild',  initials: 'D', color: '#34C759', sub: 'Tokens & Interaction' },
+      ],
+
+      voiceChannels: [
+        { id: 'vc-lounge', guildId: 'g-acme',   name: 'Lounge',           members: ['maya', 'alex'] },
+        { id: 'vc-pair',   guildId: 'g-acme',   name: 'Pair Programming', members: ['rohan'] },
+        { id: 'vc-rust',   guildId: 'g-rust',   name: 'Shader Jam',       members: ['alex'] },
+        { id: 'vc-crit',   guildId: 'g-design', name: 'Design Critique',  members: ['maya'] },
+      ],
+
+      taskLists: [
+        { id: 'today',    name: 'Today' },
+        { id: 'backlog',  name: 'Sprint Backlog' },
+        { id: 'qa',       name: 'QA' },
+        { id: 'personal', name: 'Personal' },
+      ],
+
+      users: {
+        you:   { name: 'You',         initials: 'YU', color: '#007AFF', role: 'Admin',   online: true,  email: 'you@acme.studio' },
+        maya:  { name: 'Maya Lin',    initials: 'ML', color: '#5E5CE6', role: 'Design',  online: true,  email: 'maya@acme.studio' },
+        alex:  { name: 'Alex Rivera', initials: 'AR', color: '#34C759', role: 'Systems', online: true,  email: 'alex@acme.studio' },
+        mom:   { name: 'Mom',         initials: 'MO', color: '#FF9500', role: 'Family',  online: false, email: 'mom@family.mail' },
+        rohan: { name: 'Rohan K.',    initials: 'RK', color: '#AF52DE', role: 'Mobile',  online: true,  email: 'rohan@acme.studio' },
+      },
+
+      projects: [
+        { id: 'p-core',   name: 'Core Engine' },
+        { id: 'p-design', name: 'Design System' },
+      ],
+
+      channels: [
+        { id: 'ch-gpui',   guildId: 'g-acme',   type: 'work', projectId: 'p-core',   name: '#gpui-engine',   desc: 'Core Engine · GPUI/Rust desktop split view', unread: false },
+        { id: 'ch-launch', guildId: 'g-acme',   type: 'work', projectId: 'p-core',   name: '#launch-prep',   desc: 'Beta checklist, voice standups & benchmarks', unread: true },
+        { id: 'ch-rust',   guildId: 'g-rust',   type: 'work', projectId: 'p-core',   name: '#shaders',       desc: 'GPUI Rust · 120Hz frame pacing & atlases', unread: false },
+        { id: 'ch-design', guildId: 'g-design', type: 'work', projectId: 'p-design', name: '#design-system', desc: 'Design System · Hairline tokens & motion', unread: false },
+
+        { id: 'mail-1', type: 'mail', account: 'company',  fromName: 'Sarah Chen',  fromEmail: 'sarah@client.co',    subject: 'Q1 Launch Contract Sign-Off', desc: 'Company Mail · sarah@client.co',   unread: true,  lastTime: '11:12' },
+        { id: 'mail-2', type: 'mail', account: 'google',   fromName: 'GitHub',      fromEmail: 'noreply@github.com', subject: 'PR #412 Approved: KMP Swipe', desc: 'Google Mail · noreply@github.com', unread: true,  lastTime: '10:05' },
+        { id: 'mail-3', type: 'mail', account: 'personal', fromName: 'Alex Rivera', fromEmail: 'alex@icloud.com',    subject: 'Weekend trek plans?',         desc: 'Personal Mail · alex@icloud.com',  unread: false, lastTime: 'Yesterday' },
+
+        { id: 'dm-maya',  type: 'dm', userId: 'maya',  name: 'Maya Lin',    desc: 'Online · Design Lead',      unread: true,  lastPreview: 'Sent a mockup preview',       lastTime: '10:42', lastRead: true },
+        { id: 'dm-alex',  type: 'dm', userId: 'alex',  name: 'Alex Rivera', desc: 'Online · Systems Engineer', unread: false, lastPreview: 'Benchmark looks super crisp', lastTime: '09:18', lastRead: true },
+        { id: 'dm-mom',   type: 'dm', userId: 'mom',   name: 'Mom',         desc: 'Last seen today at 08:40',  unread: false, lastPreview: 'Call when free tonight',      lastTime: '08:41', lastRead: false },
+        { id: 'dm-rohan', type: 'dm', userId: 'rohan', name: 'Rohan K.',    desc: 'Online · Mobile KMP',       unread: true,  lastPreview: 'Swipe gesture feels native!', lastTime: 'Yesterday', lastRead: true },
+      ],
+
+      messages: [
+        { id: 'm1', channelId: 'ch-gpui',   author: 'alex',  time: '09:14', text: 'Pushed the virtualized chat spine update. Scrolling 50k rows holds steady at 120Hz with zero jank.' },
+        { id: 'm2', channelId: 'ch-gpui',   author: 'maya',  time: '09:20', text: 'Here is the updated dark mode surface hierarchy token sheet.', image: SAMPLE_PHOTOS[1] },
+        { id: 'm3', channelId: 'ch-gpui',   author: 'maya',  time: '09:28', text: 'Let us lock the 1px hairline border contrast for Dark Mode (#2C2C2E) before the beta build.' },
+        { id: 'm4', channelId: 'ch-gpui',   author: 'you',   time: '09:35', text: 'Looks super crisp. I will wire the ⌘K command palette jump actions to Discord, Mail, and Personal chats.' },
+        { id: 'm5', channelId: 'ch-launch', author: 'rohan', time: '10:02', text: 'Mobile KMP preview is ready for QA. Swipe right on any message converts it straight into a To-Do.' },
+        { id: 'm6', channelId: 'ch-rust',   author: 'alex',  time: '10:15', text: 'Glyph atlas packing reduced GPU memory by 28% on Apple Silicon.' },
+        { id: 'm7', channelId: 'ch-design', author: 'maya',  time: '11:05', text: 'Updated typography to tabular-nums across all timestamps, unread counts, and task pills.', image: SAMPLE_PHOTOS[0] },
+
+        { id: 'em1', channelId: 'mail-1', author: 'maya', fromLabel: 'Sarah Chen <sarah@client.co>', toLabel: 'you@acme.studio', time: '11:12', subject: 'Q1 Launch Contract Sign-Off', text: 'Hi team, legal approved the final redlines. Please review the milestone dates and reply here to confirm before Friday so we can kick off onboarding.' },
+        { id: 'em2', channelId: 'mail-2', author: 'alex', fromLabel: 'GitHub <noreply@github.com>', toLabel: 'you@gmail.com', time: '10:05', subject: 'PR #412 Approved: KMP Swipe', text: 'rohan-k approved your pull request in acme/studio-app. All 48 CI checks passed on Android and iOS targets.' },
+        { id: 'em3', channelId: 'mail-3', author: 'alex', fromLabel: 'Alex Rivera <alex@icloud.com>', toLabel: 'you@icloud.com', time: 'Yesterday', subject: 'Weekend trek plans?', text: 'Thinking of starting early Saturday morning around Nagarkot. Want me to grab coffee and snacks on the way?' },
+
+        { id: 'd1', channelId: 'dm-maya',  author: 'maya',  time: '10:36', text: 'Hey! Just finished polishing the chat bubble spacing and hairline borders.', reactions: ['❤️'] },
+        { id: 'd2', channelId: 'dm-maya',  author: 'maya',  time: '10:38', type: 'voice', duration: '0:24', text: 'Voice note (0:24)' },
+        { id: 'd3', channelId: 'dm-maya',  author: 'you',   time: '10:40', text: 'Love how calm this feels compared to Slack. Did you export the mobile mockup?', replyTo: 'Just finished polishing the chat bubble spacing', receipt: 'read' },
+        { id: 'd4', channelId: 'dm-maya',  author: 'maya',  time: '10:42', text: 'Yep! Tap to preview or edit before sharing with Rohan.', image: SAMPLE_PHOTOS[2], reactions: ['🔥'] },
+        { id: 'd5', channelId: 'dm-alex',  author: 'alex',  time: '09:15', text: 'Rust workspace compiled cleanly on macOS ARM64.' },
+        { id: 'd6', channelId: 'dm-alex',  author: 'you',   time: '09:18', text: 'Benchmark looks super crisp!', receipt: 'read' },
+        { id: 'd7', channelId: 'dm-mom',   author: 'mom',   time: '08:41', text: 'Call when you are free tonight, dinner at 8?' },
+        { id: 'd8', channelId: 'dm-rohan', author: 'rohan', time: 'Yesterday', text: 'Swipe gesture feels native on Pixel and iPhone Simulator!' },
+      ],
+
+      tasks: [
+        { id: 't1', projectId: 'p-core',   channelId: 'ch-gpui',   title: 'Lock Dark Mode #2C2C2E hairline contrast', assignee: 'maya',  due: 'Today',    status: 'in_progress', done: false, lists: ['today', 'backlog'], fromMessageId: 'm3' },
+        { id: 't2', projectId: 'p-core',   channelId: 'ch-gpui',   title: 'Wire ⌘K jump for Discord, Mail & DMs',     assignee: 'you',   due: 'Today',    status: 'todo',        done: false, lists: ['today'], fromMessageId: 'm4' },
+        { id: 't3', projectId: 'p-core',   channelId: 'ch-launch', title: 'QA swipe-right-to-task gesture on KMP',    assignee: 'rohan', due: 'Tomorrow', status: 'done',        done: true,  lists: ['qa'], fromMessageId: 'm5' },
+        { id: 't4', projectId: 'p-design', channelId: 'ch-design', title: 'Audit tabular-nums on all badge pills',    assignee: 'maya',  due: 'Fri',      status: 'todo',        done: false, lists: ['backlog'] },
+        { id: 't5', projectId: 'p-core',   channelId: 'mail-1',    title: 'Confirm Q1 milestone dates with Sarah',    assignee: 'you',   due: 'Today',    status: 'todo',        done: false, lists: ['today'], fromMessageId: 'em1' },
+      ],
+
+      files: [
+        { id: 'f1', projectId: 'p-core',   name: 'GPUI_SplitView_Spec.pdf', meta: 'PDF · 1.4 MB', date: 'Today' },
+        { id: 'f2', projectId: 'p-design', name: 'Hairline_Tokens_v2.json', meta: 'JSON · 42 KB', date: 'Yesterday' },
+      ],
+
+      sharedLinks: [
+        { label: 'Acme Design System Tokens', url: 'figma.com/file/acme-tokens', date: 'Today' },
+        { label: 'KMP Swipe Gesture PR #412',  url: 'github.com/acme/app/pull/412', date: 'Yesterday' },
+      ],
+    };
+
+    const editorState = {
+      items: [], activeIndex: 0, imgObj: null, rotation: 0,
+      filterId: 'original', cropMode: 'free', color: '#FFFFFF',
+      brushSize: 5, strokes: [], drawing: false, currentStroke: null, texts: [],
+    };
+    const lightboxState = { messageId: null, src: '', zoom: 1 };
+    const cmdState = { activeIndex: 0, items: [] };
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function getNowTime() {
+      return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+    }
+    function getActiveGuild() {
+      return state.guilds.find(g => g.id === state.activeGuildId) || state.guilds[0];
+    }
+    function getActiveChannel() {
+      return state.channels.find(c => c.id === state.activeChannelId) || state.channels[0];
+    }
+    function getProjectForChannel(ch) {
+      return state.projects.find(p => p.id === ch.projectId) || state.projects[0];
+    }
+    function doubleCheckSvg(isRead) {
+      const color = isRead ? '#34D399' : 'currentColor';
+      return `<svg class="w-3.5 h-3.5 inline-block shrink-0" style="color:${color}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 12 7 17 17 7"></polyline><polyline points="7 12 12 17 22 7"></polyline></svg>`;
+    }
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      el.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.classList.remove('opacity-100'); el.classList.add('opacity-0'); }, 2200);
+    }
+    function scrollToBottom() {
+      const c = document.getElementById('messagesContainer');
+      requestAnimationFrame(() => { c.scrollTop = c.scrollHeight; });
+    }
+    function formatDuration(totalSec) {
+      return `${Math.floor(totalSec / 60)}:${String(totalSec % 60).padStart(2, '0')}`;
+    }
+
+    function highlightCode(rawCode) {
+      let s = escapeHtml(rawCode);
+      const tokens = [];
+      const stash = (cls, match) => {
+        const key = `\u0000T${tokens.length}\u0000`;
+        tokens.push(`<span class="${cls}">${match}</span>`);
+        return key;
+      };
+      s = s.replace(/(\/\/[^\n]*|#[^\n]*|\/\*[\s\S]*?\*\/)/g, m => stash('tok-cmt', m));
+      s = s.replace(/(&quot;(?:\\.|[^&])*?&quot;|&#39;(?:\\.|[^&#])*?&#39;|`[^`]*`)/g, m => stash('tok-str', m));
+      s = s.replace(/\b(const|let|var|function|return|if|else|for|while|import|export|from|class|new|async|await|try|catch|def|fn|pub|struct|impl|true|false|null|undefined)\b/g, m => stash('tok-kw', m));
+      s = s.replace(/\b(\d+(?:\.\d+)?)\b/g, m => stash('tok-num', m));
+      s = s.replace(/\b([a-zA-Z_][\w]*)(?=\s*\()/g, m => stash('tok-fn', m));
+      return s.replace(/\u0000T(\d+)\u0000/g, (_, i) => tokens[Number(i)]);
+    }
+
+    function copyCodeBlock(btn) {
+      const codeEl = btn.closest('pre')?.querySelector('code');
+      if (!codeEl) return;
+      const ta = document.createElement('textarea');
+      ta.value = codeEl.textContent || '';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (_) {}
+      ta.remove();
+      const prev = btn.textContent;
+      btn.textContent = 'Copied';
+      setTimeout(() => { btn.textContent = prev; }, 1200);
+    }
+
+    function parseDelimitedTable(text) {
+      const lines = text.trim().split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      if (lines.length < 2) return null;
+      const hasTab = lines.every(l => l.includes('\t'));
+      const hasComma = !hasTab && lines.every(l => l.includes(','));
+      if (!hasTab && !hasComma) return null;
+      const delim = hasTab ? '\t' : ',';
+      const rows = lines.map(l => l.split(delim).map(c => c.trim()));
+      const colCount = rows[0].length;
+      if (colCount < 2 || !rows.every(r => r.length === colCount)) return null;
+      const label = hasTab ? 'TSV Table' : 'CSV Table';
+      const thead = `<thead><tr>${rows[0].map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr></thead>`;
+      const tbody = `<tbody>${rows.slice(1).map(r => `<tr>${r.map(c => `<td>${escapeHtml(c)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+      return `<div class="auto-table-wrap"><div class="px-2.5 py-1 border-b border-borderline bg-sidebar flex items-center justify-between text-[10px] text-txtsubtle font-medium"><span>${label} · ${rows.length - 1} rows</span><span>${colCount} cols</span></div><table>${thead}${tbody}</table></div>`;
+    }
+
+    function formatRichText(rawText, inBlueBubble = false) {
+      const text = String(rawText || '');
+      const tableHtml = parseDelimitedTable(text);
+      if (tableHtml) return `<div class="md-body ${inBlueBubble ? 'in-bubble' : ''}">${tableHtml}</div>`;
+
+      const blocks = [];
+      let working = text.replace(/```([a-zA-Z0-9_-]*)\n?([\s\S]*?)```/g, (_, lang, code) => {
+        const key = `\u0000B${blocks.length}\u0000`;
+        const langLabel = lang ? escapeHtml(lang) : 'code';
+        blocks.push(
+          `<pre class="code-block"><div class="flex items-center justify-between px-3 py-1 bg-[#1C1C1F] border-b border-[#2C2C2E] text-[10.5px] text-[#A1A1AA]"><span>${langLabel}</span><button type="button" onclick="copyCodeBlock(this)" class="hover:text-white transition-colors">Copy</button></div><code>${highlightCode(code.replace(/\n$/, ''))}</code></pre>`
+        );
+        return key;
+      });
+
+      working = escapeHtml(working);
+      working = working.replace(/`([^`\n]+)`/g, '<code class="inline-code">$1</code>');
+      working = working.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      working = working.replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>');
+      working = working.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+      working = working.replace(/(^|\n)- (.+)/g, '$1<li>$2</li>');
+      working = working.replace(/(<li>[\s\S]*?<\/li>)/g, '<ul>$1</ul>');
+      working = working.replace(/\n/g, '<br>');
+      working = working.replace(/\u0000B(\d+)\u0000/g, (_, i) => blocks[Number(i)]);
+
+      return `<div class="md-body ${inBlueBubble ? 'in-bubble' : ''} text-[13.5px] leading-[1.55] break-words">${working}</div>`;
+    }
+
+    function selectChannel(channelId) {
+      state.activeChannelId = channelId;
+      const ch = getActiveChannel();
+      ch.unread = false;
+      if (ch.type === 'work' && ch.guildId) state.activeGuildId = ch.guildId;
+      state.inspectorTab = ch.type === 'mail' ? 'details' : 'tasks';
+      state.chatSearch = '';
+      state.replyingTo = null;
+      document.getElementById('replyPreviewBar').classList.add('hidden');
+      renderAll();
+      scrollToBottom();
+    }
+
+    function startReply(messageId) {
+      const msg = state.messages.find(m => m.id === messageId);
+      if (!msg) return;
+      state.editingMessageId = null;
+      const snippet = (msg.text || msg.subject || 'Attachment').slice(0, 64);
+      state.replyingTo = { msgId: messageId, snippet };
+      document.getElementById('replyPreviewText').textContent = snippet;
+      document.getElementById('replyPreviewBar').classList.remove('hidden');
+      document.getElementById('composerInput').focus();
+    }
+
+    function startEditMessage(messageId) {
+      const msg = state.messages.find(m => m.id === messageId);
+      if (!msg || msg.type === 'voice') return;
+      closeTaskDraftBar();
+      closeEmailDraftBar();
+      state.replyingTo = null;
+      state.editingMessageId = messageId;
+      document.getElementById('replyPreviewText').textContent = 'Editing message… (Esc to cancel)';
+      document.getElementById('replyPreviewBar').classList.remove('hidden');
+      const inp = document.getElementById('composerInput');
+      inp.value = msg.text || '';
+      inp.style.height = 'auto';
+      inp.style.height = Math.min(144, inp.scrollHeight) + 'px';
+      inp.focus();
+    }
+
+    function deleteMessage(messageId) {
+      const idx = state.messages.findIndex(m => m.id === messageId);
+      if (idx === -1) return;
+      state.messages.splice(idx, 1);
+      if (state.editingMessageId === messageId) {
+        state.editingMessageId = null;
+        document.getElementById('replyPreviewBar').classList.add('hidden');
+        document.getElementById('composerInput').value = '';
+      }
+      renderAll();
+      showToast('Message deleted');
+    }
+
+    function copyMessageText(messageId) {
+      const msg = state.messages.find(m => m.id === messageId);
+      if (!msg) return;
+      const ta = document.createElement('textarea');
+      ta.value = msg.text || '';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (_) {}
+      ta.remove();
+      showToast('Copied to clipboard');
+    }
+
+    function togglePinMessage(messageId) {
+      const msg = state.messages.find(m => m.id === messageId);
+      if (!msg) return;
+      msg.pinned = !msg.pinned;
+      renderMessages();
+      showToast(msg.pinned ? 'Message pinned' : 'Message unpinned');
+    }
+
+    function joinVoiceChannel(vcId) {
+      state.voice.channelId = vcId;
+      const vc = state.voiceChannels.find(v => v.id === vcId);
+      renderSidebar();
+      showToast(`Joined voice: ${vc ? vc.name : 'Room'}`);
+    }
+
+    function toggleTask(taskId) {
+      const t = state.tasks.find(x => x.id === taskId);
+      if (!t) return;
+      t.done = !t.done;
+      t.status = t.done ? 'done' : 'todo';
+      renderAll();
+      showToast(t.done ? 'Task completed' : 'Task reopened');
+    }
+
+    function convertMessageToTask(messageId) {
+      const msg = state.messages.find(m => m.id === messageId);
+      if (!msg) return;
+      if (state.tasks.some(t => t.fromMessageId === messageId)) { showToast('Already converted to a task'); return; }
+      const ch = state.channels.find(c => c.id === msg.channelId) || getActiveChannel();
+      const title = (msg.subject || msg.text || 'Follow up item').slice(0, 56);
+      state.tasks.unshift({
+        id: 't-' + Date.now(),
+        projectId: ch.projectId || 'p-core',
+        channelId: ch.id,
+        title, assignee: 'you', due: 'Today', status: 'todo', done: false,
+        lists: ['today'], fromMessageId: messageId,
+      });
+      state.inspectorOpen = true;
+      state.inspectorTab = 'tasks';
+      renderAll();
+      showToast('Converted → Task');
+    }
+
+    function toggleReaction(messageId, emoji) {
+      const m = state.messages.find(x => x.id === messageId);
+      if (!m) return;
+      m.reactions = m.reactions || [];
+      m.reactions = m.reactions.includes(emoji) ? m.reactions.filter(e => e !== emoji) : [...m.reactions, emoji];
+      renderMessages();
+    }
+
+    function toggleVoicePlay(messageId) {
+      state.playingVoiceId = state.playingVoiceId === messageId ? null : messageId;
+      renderMessages();
+    }
+
+    function renderGuildRail() {
+      const list = document.getElementById('guildList');
+      list.innerHTML = state.guilds.map(g => {
+        const active = g.id === state.activeGuildId;
+        return `
+          <button onclick="selectGuild('${g.id}')" title="${escapeHtml(g.name)}" class="relative w-9 h-9 flex items-center justify-center font-bold text-[13px] text-white transition-all ${active ? 'rounded-xl' : 'rounded-full opacity-80 hover:opacity-100 hover:rounded-xl'}" style="background:${g.color}">
+            ${active ? '<span class="absolute -left-[6px] w-1 h-5 rounded-r-full bg-accent"></span>' : ''}
+            ${g.initials}
+          </button>
+        `;
+      }).join('');
+      const hasUnreadMail = state.channels.some(c => c.type === 'mail' && c.unread);
+      document.getElementById('railMailUnreadDot').classList.toggle('hidden', !hasUnreadMail);
+    }
+
+    function renderSidebar() {
+      renderGuildRail();
+      const guild = getActiveGuild();
+      document.getElementById('topBarGuildBadge').textContent = guild.initials;
+      document.getElementById('topBarGuildBadge').style.background = guild.color;
+      document.getElementById('topBarGuildName').textContent = guild.name;
+      document.getElementById('sidebarGuildTitle').textContent = guild.name;
+      document.getElementById('sidebarGuildSub').textContent = guild.sub;
+
+      const openToday = state.tasks.filter(t => !t.done && t.due === 'Today').length;
+      document.getElementById('focusBadgeCount').textContent = openToday;
+
+      const workEl = document.getElementById('workNavList');
+      const guildText = state.channels.filter(c => c.type === 'work' && c.guildId === guild.id);
+      workEl.innerHTML = guildText.map(ch => {
+        const active = ch.id === state.activeChannelId;
+        return `
+          <button onclick="selectChannel('${ch.id}')" class="w-full flex items-center justify-between px-2 py-1 rounded-md text-[12.5px] transition-colors ${active ? 'bg-accent/10 text-accent font-semibold' : 'text-txt hover:bg-hoverbg'}">
+            <span class="truncate">${escapeHtml(ch.name)}</span>
+            ${ch.unread ? '<span class="w-1.5 h-1.5 rounded-full bg-accent shrink-0"></span>' : ''}
+          </button>
+        `;
+      }).join('');
+
+      const voiceEl = document.getElementById('voiceNavList');
+      const guildVoice = state.voiceChannels.filter(v => v.guildId === guild.id);
+      voiceEl.innerHTML = guildVoice.map(vc => {
+        const joined = state.voice.channelId === vc.id;
+        return `
+          <div class="rounded-lg ${joined ? 'bg-[#34C759]/10' : ''}">
+            <button onclick="joinVoiceChannel('${vc.id}')" class="w-full flex items-center justify-between px-2 py-1 rounded-md text-[12.5px] transition-colors ${joined ? 'text-[#34C759] font-semibold' : 'text-txt hover:bg-hoverbg'}">
+              <span class="flex items-center gap-1.5 truncate">
+                <svg class="w-3.5 h-3.5 shrink-0 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+                ${escapeHtml(vc.name)}
+              </span>
+              <span class="text-[10px] tabular-nums text-txtsubtle">${vc.members.length + (joined ? 1 : 0)}</span>
+            </button>
+            <div class="px-2 pb-1 flex flex-wrap gap-1">
+              ${vc.members.map(uid => {
+                const u = state.users[uid];
+                return `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-canvas border border-borderline text-[10px] text-txtmuted"><span class="w-3.5 h-3.5 rounded-full text-[7.5px] text-white font-bold flex items-center justify-center ${joined ? 'speaking-ring' : ''}" style="background:${u.color}">${u.initials}</span>${u.name.split(' ')[0]}</span>`;
+              }).join('')}
+              ${joined ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-canvas border border-[#34C759]/50 text-[10px] text-[#34C759] font-medium">You</span>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const vBar = document.getElementById('voiceStatusBar');
+      if (state.voice.channelId) {
+        const vc = state.voiceChannels.find(v => v.id === state.voice.channelId);
+        vBar.classList.remove('hidden');
+        document.getElementById('voiceStatusChannel').textContent = vc ? vc.name : 'Voice Room';
+        document.getElementById('voiceMuteBtn').textContent = state.voice.muted ? 'Unmute' : 'Mute';
+        document.getElementById('voiceDeafenBtn').textContent = state.voice.deafened ? 'Undeafen' : 'Deafen';
+        document.getElementById('voiceShareBtn').textContent = state.voice.sharing ? 'Stop' : 'Share';
+      } else {
+        vBar.classList.add('hidden');
+      }
+
+      const mailFilters = [
+        { id: 'all', label: 'All' },
+        { id: 'company', label: 'Company' },
+        { id: 'google', label: 'Google' },
+        { id: 'personal', label: 'Personal' },
+      ];
+      document.getElementById('mailFilterPills').innerHTML = mailFilters.map(f => `
+        <button onclick="state.mailFilter='${f.id}'; renderSidebar();" class="px-1.5 py-0.5 rounded text-[10px] font-medium border shrink-0 transition-colors ${state.mailFilter === f.id ? 'bg-accent text-white border-accent' : 'bg-canvas border-borderline text-txtsubtle hover:text-txt'}">${f.label}</button>
+      `).join('');
+
+      const mailItems = state.channels.filter(c => c.type === 'mail' && (state.mailFilter === 'all' || c.account === state.mailFilter));
+      document.getElementById('mailNavList').innerHTML = mailItems.map(m => {
+        const acc = MAIL_ACCOUNTS[m.account] || MAIL_ACCOUNTS.company;
+        const active = m.id === state.activeChannelId;
+        return `
+          <button onclick="selectChannel('${m.id}')" class="w-full px-2 py-1.5 rounded-lg text-left transition-colors ${active ? 'bg-accent/10' : 'hover:bg-hoverbg'}">
+            <div class="flex items-center justify-between gap-1">
+              <span class="flex items-center gap-1.5 min-w-0">
+                <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background:${acc.color}"></span>
+                <span class="text-[12px] truncate ${m.unread || active ? 'font-semibold text-txt' : 'font-medium text-txt'}">${escapeHtml(m.fromName)}</span>
+              </span>
+              <span class="text-[9.5px] text-txtsubtle tabular-nums shrink-0">${m.lastTime}</span>
+            </div>
+            <div class="pl-3 flex items-center justify-between gap-1">
+              <span class="text-[10.5px] text-txtsubtle truncate">${escapeHtml(m.subject)}</span>
+              ${m.unread ? '<span class="w-1.5 h-1.5 rounded-full bg-accent shrink-0"></span>' : ''}
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('dmNavList').innerHTML = state.channels.filter(c => c.type === 'dm').map(ch => {
+        const u = state.users[ch.userId];
+        const active = ch.id === state.activeChannelId;
+        return `
+          <button onclick="selectChannel('${ch.id}')" class="w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-left transition-colors ${active ? 'bg-accent/10' : 'hover:bg-hoverbg'}">
+            <div class="relative w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-semibold text-white shrink-0" style="background:${u.color}">
+              ${u.initials}
+              ${u.online ? '<span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#34C759] border-2 border-sidebar"></span>' : ''}
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[12.5px] truncate ${ch.unread || active ? 'font-semibold text-txt' : 'font-medium text-txt'}">${escapeHtml(ch.name)}</span>
+                <span class="text-[10px] text-txtsubtle tabular-nums shrink-0">${ch.lastTime || ''}</span>
+              </div>
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[11px] text-txtsubtle truncate">${escapeHtml(ch.lastPreview || '')}</span>
+                ${ch.unread ? '<span class="w-1.5 h-1.5 rounded-full bg-accent shrink-0"></span>' : (ch.lastRead ? doubleCheckSvg(true) : '')}
+              </div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderMessages() {
+      const ch = getActiveChannel();
+      const isDm = ch.type === 'dm';
+      const isMail = ch.type === 'mail';
+      document.getElementById('topBarContext').textContent = isMail ? ch.subject : ch.name;
+      document.getElementById('chatHeaderTitle').textContent = isMail ? ch.subject : ch.name;
+      document.getElementById('chatHeaderSub').textContent = ch.desc;
+      document.getElementById('headerMailReplyBtn').classList.toggle('hidden', !isMail);
+      document.getElementById('composerInput').placeholder = isMail
+        ? `Reply to ${ch.fromName} via ${MAIL_ACCOUNTS[ch.account]?.label || 'Company'} mail…`
+        : (isDm ? `Message ${ch.name} · + to attach, /task, /mail` : `Message ${ch.name} · /task, /assign, /mail, @mention`);
+
+      const av = document.getElementById('chatHeaderAvatar');
+      if (isDm) {
+        const u = state.users[ch.userId];
+        av.classList.remove('hidden'); av.classList.add('flex');
+        av.style.background = u.color;
+        av.innerHTML = `${u.initials}${u.online ? '<span class="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full bg-[#34C759] border border-canvas"></span>' : ''}`;
+        document.getElementById('chatHeaderBadge').classList.add('hidden');
+      } else if (isMail) {
+        const acc = MAIL_ACCOUNTS[ch.account] || MAIL_ACCOUNTS.company;
+        av.classList.remove('hidden'); av.classList.add('flex');
+        av.style.background = acc.color;
+        av.innerHTML = '✉';
+        const badge = document.getElementById('chatHeaderBadge');
+        badge.textContent = acc.label;
+        badge.classList.remove('hidden');
+      } else {
+        av.classList.add('hidden'); av.classList.remove('flex');
+        const openCount = state.tasks.filter(t => t.channelId === ch.id && !t.done).length;
+        const badge = document.getElementById('chatHeaderBadge');
+        badge.textContent = `${openCount} open`;
+        badge.classList.remove('hidden');
+      }
+
+      const q = (state.chatSearch || '').toLowerCase().trim();
+      const msgs = state.messages.filter(m => m.channelId === ch.id && (!q || (m.text || '').toLowerCase().includes(q) || (m.subject || '').toLowerCase().includes(q)));
+      const inner = document.getElementById('messagesInner');
+
+      inner.innerHTML = (msgs.length ? msgs.map(m => {
+        const u = state.users[m.author] || state.users.you;
+        const isOut = m.author === 'you';
+        const linkedTask = state.tasks.find(t => t.fromMessageId === m.id);
+
+        if (isMail) {
+          const acc = MAIL_ACCOUNTS[ch.account] || MAIL_ACCOUNTS.company;
+          return `
+            <div class="bg-elevated border border-borderline rounded-2xl p-4 space-y-2">
+              <div class="flex items-start justify-between gap-2 pb-2 border-b border-borderline/70">
+                <div class="min-w-0">
+                  <div class="text-[12.5px] font-semibold text-txt truncate">${escapeHtml(m.fromLabel || u.name)}</div>
+                  <div class="text-[11px] text-txtsubtle truncate">To: ${escapeHtml(m.toLabel || acc.email)}</div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="text-[10px] px-2 py-0.5 rounded-full font-medium text-white" style="background:${acc.color}">${acc.label}</span>
+                  <span class="text-[11px] text-txtsubtle tabular-nums">${m.time}</span>
+                </div>
+              </div>
+              <p class="text-[13.5px] leading-[1.6] text-txt break-words">${formatRichText(m.text)}</p>
+              <div class="pt-1 flex items-center gap-2">
+                <button onclick="convertMessageToTask('${m.id}')" class="px-2.5 py-1 rounded-lg bg-canvas border border-borderline text-[11px] font-medium text-accent hover:border-accent/50 transition-colors">+ Convert to Task</button>
+              </div>
+              ${linkedTask ? renderInlineTaskCard(linkedTask) : ''}
+            </div>
+          `;
+        }
+
+        if (isDm) {
+          const voiceHtml = m.type === 'voice' ? `
+            <button onclick="toggleVoicePlay('${m.id}')" class="flex items-center gap-2.5 min-w-[180px] py-0.5">
+              <span class="w-7 h-7 rounded-full ${isOut ? 'bg-white/20 text-white' : 'bg-accent text-white'} flex items-center justify-center text-[10px] shrink-0">${state.playingVoiceId === m.id ? '❚❚' : '▶'}</span>
+              <div class="flex items-center gap-[3px] h-5 flex-1 ${state.playingVoiceId === m.id ? 'wave-playing' : ''}">
+                ${[45,80,60,95,55,85,40,75,90,50,65,80].map((h, i) => `<span class="w-[2.5px] rounded-full ${isOut ? 'bg-white/90' : 'bg-accent'}" style="height:${h}%; animation-delay:${i*0.07}s"></span>`).join('')}
+              </div>
+              <span class="text-[10.5px] tabular-nums opacity-80">${m.duration}</span>
+            </button>
+          ` : formatRichText(m.text, isOut);
+
+          return `
+            <div class="group flex flex-col ${isOut ? 'items-end' : 'items-start'}">
+              <div class="relative max-w-[82%] sm:max-w-[70%]">
+                <div class="hidden group-hover:flex items-center gap-1 absolute -top-3 ${isOut ? 'left-0 -translate-x-full pr-1.5' : 'right-0 translate-x-full pl-1.5'} z-10">
+                  <button onclick="toggleReaction('${m.id}','👍')" class="w-6 h-6 rounded-full bg-elevated border border-borderline text-[11px] hover:bg-hoverbg">👍</button>
+                  <button onclick="startReply('${m.id}')" title="Reply" class="w-6 h-6 rounded-full bg-elevated border border-borderline text-[11px] hover:bg-hoverbg">↩</button>
+                  ${isOut && m.type !== 'voice' ? `<button onclick="startEditMessage('${m.id}')" title="Edit" class="w-6 h-6 rounded-full bg-elevated border border-borderline text-[11px] hover:bg-hoverbg">✎</button>` : ''}
+                  <button onclick="copyMessageText('${m.id}')" title="Copy" class="w-6 h-6 rounded-full bg-elevated border border-borderline text-[11px] hover:bg-hoverbg">⧉</button>
+                  <button onclick="togglePinMessage('${m.id}')" title="${m.pinned ? 'Unpin' : 'Pin'}" class="w-6 h-6 rounded-full bg-elevated border border-borderline text-[11px] hover:bg-hoverbg">📌</button>
+                  ${isOut ? `<button onclick="deleteMessage('${m.id}')" title="Delete" class="w-6 h-6 rounded-full bg-elevated border border-borderline text-[11px] text-[#FF3B30] hover:bg-hoverbg">🗑</button>` : ''}
+                  <button onclick="convertMessageToTask('${m.id}')" class="px-2 py-0.5 rounded-full bg-elevated border border-borderline text-[10.5px] font-medium text-accent hover:bg-hoverbg whitespace-nowrap">→ Task</button>
+                </div>
+                <div class="px-3.5 py-2 rounded-2xl ${isOut ? 'bg-accent text-white rounded-br-md' : 'bg-sidebar border border-borderline text-txt rounded-bl-md'}">
+                  ${m.pinned ? `<div class="mb-1 text-[9.5px] font-medium opacity-80">📌 Pinned</div>` : ''}
+                  ${m.replyTo ? `<div class="mb-1.5 pl-2 border-l-2 ${isOut ? 'border-white/50 text-white/80' : 'border-accent text-txtsubtle'} text-[11px] truncate">${escapeHtml(m.replyTo)}</div>` : ''}
+                  ${m.image ? `<button onclick="openLightbox('${m.id}')" class="block w-full mb-1.5 overflow-hidden rounded-xl border ${isOut ? 'border-white/20' : 'border-borderline'}"><img src="${m.image}" alt="" class="max-h-64 w-full object-cover hover:opacity-95 transition-opacity" /></button>` : ''}
+                  ${voiceHtml}
+                  <div class="mt-1 flex items-center justify-end gap-1 text-[10px] tabular-nums ${isOut ? 'text-white/80' : 'text-txtsubtle'}">
+                    ${m.edited ? '<span class="italic mr-0.5">edited</span>' : ''}
+                    <span>${m.time}</span>
+                    ${isOut ? doubleCheckSvg(m.receipt === 'read') : ''}
+                  </div>
+                </div>
+                ${(m.reactions && m.reactions.length) ? `<div class="mt-1 flex gap-1 ${isOut ? 'justify-end' : 'justify-start'}">${m.reactions.map(r => `<button onclick="toggleReaction('${m.id}','${r}')" class="px-1.5 py-0.5 rounded-full bg-elevated border border-borderline text-[11px]">${r}</button>`).join('')}</div>` : ''}
+              </div>
+              ${linkedTask ? renderInlineTaskCard(linkedTask) : ''}
+            </div>
+          `;
+        }
+
+        return `
+          <div class="group relative flex items-start gap-3 py-1.5 -mx-2 px-2 rounded-lg hover:bg-hoverbg transition-colors">
+            <div class="w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-semibold text-white shrink-0 mt-0.5" style="background:${u.color}">${u.initials}</div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-baseline gap-2 mb-0.5">
+                <span class="text-[13px] font-semibold text-txt">${u.name}</span>
+                <span class="text-[9.5px] px-1.5 py-0 rounded bg-sidebar border border-borderline text-txtsubtle font-medium">${u.role || 'Member'}</span>
+                <span class="text-[11px] text-txtsubtle tabular-nums">${m.time}</span>
+                ${m.edited ? '<span class="text-[10px] text-txtsubtle italic">(edited)</span>' : ''}
+                ${m.pinned ? '<span class="text-[10px] text-accent font-medium">📌 Pinned</span>' : ''}
+              </div>
+              ${m.replyTo ? `<div class="mb-1 pl-2 border-l-2 border-accent text-[11px] text-txtsubtle truncate">Replying to: ${escapeHtml(m.replyTo)}</div>` : ''}
+              ${m.image ? `<button onclick="openLightbox('${m.id}')" class="block mb-1.5 overflow-hidden rounded-xl border border-borderline bg-elevated max-w-sm hover:border-accent/60 transition-colors"><img src="${m.image}" alt="" class="max-h-64 w-full object-cover" /></button>` : ''}
+              ${m.type === 'voice' ? `
+                <div class="inline-flex items-center gap-2.5 px-3 py-2 rounded-xl bg-elevated border border-borderline min-w-[210px] mt-0.5">
+                  <button onclick="toggleVoicePlay('${m.id}')" class="w-7 h-7 rounded-full bg-accent text-white flex items-center justify-center text-[10px] shrink-0 hover:opacity-90 transition-opacity">${state.playingVoiceId === m.id ? '❚❚' : '▶'}</button>
+                  <div class="flex items-center gap-[3px] h-5 flex-1 ${state.playingVoiceId === m.id ? 'wave-playing' : ''}">
+                    ${[45,80,60,95,55,85,40,75,90,50,65,80].map((h, i) => `<span class="w-[2.5px] rounded-full bg-accent" style="height:${h}%; animation-delay:${i*0.07}s"></span>`).join('')}
+                  </div>
+                  <span class="text-[11px] text-txtsubtle tabular-nums">${m.duration || '0:01'}</span>
+                </div>
+              ` : formatRichText(m.text, false)}
+              ${(m.reactions && m.reactions.length) ? `<div class="mt-1 flex gap-1">${m.reactions.map(r => `<button onclick="toggleReaction('${m.id}','${r}')" class="px-1.5 py-0.5 rounded-full bg-elevated border border-borderline text-[11px]">${r}</button>`).join('')}</div>` : ''}
+              ${linkedTask ? renderInlineTaskCard(linkedTask) : ''}
+            </div>
+            <div class="hidden group-hover:flex items-center gap-1 absolute right-2 top-1.5">
+              <button onclick="toggleReaction('${m.id}','👍')" class="w-6 h-6 rounded-md bg-elevated border border-borderline text-[11px] hover:bg-hoverbg">👍</button>
+              <button onclick="startReply('${m.id}')" title="Reply" class="w-6 h-6 rounded-md bg-elevated border border-borderline text-[11px] hover:bg-hoverbg">↩</button>
+              ${isOut && m.type !== 'voice' ? `<button onclick="startEditMessage('${m.id}')" title="Edit" class="w-6 h-6 rounded-md bg-elevated border border-borderline text-[11px] hover:bg-hoverbg">✎</button>` : ''}
+              <button onclick="copyMessageText('${m.id}')" title="Copy" class="w-6 h-6 rounded-md bg-elevated border border-borderline text-[11px] hover:bg-hoverbg">⧉</button>
+              <button onclick="togglePinMessage('${m.id}')" title="${m.pinned ? 'Unpin' : 'Pin'}" class="w-6 h-6 rounded-md bg-elevated border border-borderline text-[11px] hover:bg-hoverbg">📌</button>
+              ${isOut ? `<button onclick="deleteMessage('${m.id}')" title="Delete" class="w-6 h-6 rounded-md bg-elevated border border-borderline text-[11px] text-[#FF3B30] hover:bg-hoverbg">🗑</button>` : ''}
+              <button onclick="convertMessageToTask('${m.id}')" class="flex items-center gap-1 px-2 py-1 rounded-md bg-elevated border border-borderline text-[11px] font-medium text-accent hover:bg-hoverbg transition-colors">+ Task</button>
+            </div>
+          </div>
+        `;
+      }).join('') : `<div class="py-12 text-center text-[12.5px] text-txtsubtle">No messages match “${escapeHtml(q)}”.</div>`) + (isDm && ch.userId === 'maya' && !q ? `
+        <div class="flex items-center gap-1.5 pt-1 text-[11px] text-txtsubtle">
+          <div class="flex items-center gap-0.5 px-2 py-1.5 rounded-full bg-sidebar border border-borderline">
+            <span class="w-1.5 h-1.5 rounded-full bg-txtsubtle typing-dot"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-txtsubtle typing-dot"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-txtsubtle typing-dot"></span>
+          </div>
+          <span>Maya is typing…</span>
+        </div>
+      ` : '');
+    }
+
+    function renderInlineTaskCard(t) {
+      const a = state.users[t.assignee] || state.users.you;
+      const listNames = (t.lists || []).map(lid => state.taskLists.find(l => l.id === lid)?.name).filter(Boolean);
+      return `
+        <div class="mt-2 w-full max-w-md bg-elevated border border-borderline rounded-xl px-3 py-2 flex items-center gap-2.5">
+          <button onclick="toggleTask('${t.id}')" class="w-4 h-4 rounded border flex items-center justify-center shrink-0 transition-colors ${t.done ? 'bg-accent border-accent text-white' : 'border-txtmuted/50 hover:border-accent'}">
+            ${t.done ? '<svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
+          </button>
+          <div class="flex-1 min-w-0">
+            <div class="text-[12.5px] font-medium truncate ${t.done ? 'line-through text-txtsubtle' : 'text-txt'}">${escapeHtml(t.title)}</div>
+            ${listNames.length ? `<div class="mt-0.5 flex flex-wrap gap-1">${listNames.map(n => `<span class="text-[9.5px] px-1.5 py-0 rounded-full bg-accent/10 text-accent font-medium">${escapeHtml(n)}</span>`).join('')}</div>` : ''}
+          </div>
+          <span class="text-[10.5px] px-1.5 py-0.5 rounded bg-sidebar border border-borderline text-txtsubtle tabular-nums shrink-0">${t.due}</span>
+          <span class="w-5 h-5 rounded-full text-[9px] font-semibold text-white flex items-center justify-center shrink-0" style="background:${a.color}">${a.initials}</span>
+        </div>
+      `;
+    }
+
+    function renderInspector() {
+      const aside = document.getElementById('rightInspector');
+      if (!state.inspectorOpen) { aside.classList.add('hidden'); aside.classList.remove('lg:flex'); return; }
+      aside.classList.remove('hidden'); aside.classList.add('lg:flex');
+
+      const ch = getActiveChannel();
+      const isDm = ch.type === 'dm';
+      const isMail = ch.type === 'mail';
+      const proj = getProjectForChannel(ch);
+
+      document.getElementById('inspectorTitle').textContent = isMail ? 'Mail Thread' : (isDm ? ch.name : proj.name);
+      document.getElementById('inspectorSubtitle').textContent = isMail ? (MAIL_ACCOUNTS[ch.account]?.email || 'Unified Mail') : (isDm ? 'Contact Inspector' : 'Discord & Project Inspector');
+
+      const tabs = isMail
+        ? [{ id: 'details', label: 'Details' }, { id: 'tasks', label: 'Tasks' }, { id: 'files', label: 'Files' }]
+        : (isDm
+          ? [{ id: 'tasks', label: 'Tasks' }, { id: 'media', label: 'Media' }, { id: 'links', label: 'Links' }]
+          : [{ id: 'tasks', label: 'Tasks' }, { id: 'board', label: 'Board' }, { id: 'members', label: 'Members' }, { id: 'files', label: 'Files' }]);
+
+      if (!tabs.some(t => t.id === state.inspectorTab)) state.inspectorTab = tabs[0].id;
+      const tabContainer = document.getElementById('inspectorTabs');
+      tabContainer.className = `grid ${tabs.length === 4 ? 'grid-cols-4' : 'grid-cols-3'} gap-1 p-0.5 rounded-lg bg-sidebar border border-borderline`;
+      tabContainer.innerHTML = tabs.map(t => `
+        <button onclick="state.inspectorTab='${t.id}'; renderInspector();" class="py-1 rounded-md text-[11px] font-medium transition-colors ${state.inspectorTab === t.id ? 'bg-canvas text-txt border border-borderline' : 'text-txtmuted hover:text-txt border border-transparent'}">${t.label}</button>
+      `).join('');
+
+      const body = document.getElementById('inspectorBody');
+
+      if (state.inspectorTab === 'details' && isMail) {
+        const acc = MAIL_ACCOUNTS[ch.account] || MAIL_ACCOUNTS.company;
+        body.innerHTML = `
+          <div class="bg-canvas border border-borderline rounded-xl p-3 space-y-2 text-[12px]">
+            <div class="flex justify-between"><span class="text-txtsubtle">Account</span><span class="font-medium" style="color:${acc.color}">${acc.label}</span></div>
+            <div class="flex justify-between"><span class="text-txtsubtle">Mailbox</span><span class="font-medium truncate">${acc.email}</span></div>
+            <div class="flex justify-between"><span class="text-txtsubtle">Sender</span><span class="font-medium truncate">${escapeHtml(ch.fromEmail)}</span></div>
+            <div class="pt-2 border-t border-borderline">
+              <button onclick="openEmailModal('${escapeHtml(ch.fromEmail)}','${ch.account}')" class="w-full py-1.5 rounded-lg bg-accent text-white font-medium hover:opacity-90">Forward / New Reply</button>
+            </div>
+          </div>
+        `;
+      } else if (state.inspectorTab === 'members') {
+        body.innerHTML = Object.entries(state.users).map(([k, u]) => `
+          <div class="bg-canvas border border-borderline rounded-lg px-2.5 py-2 flex items-center gap-2.5">
+            <div class="relative w-7 h-7 rounded-full text-white text-[10px] font-semibold flex items-center justify-center shrink-0" style="background:${u.color}">
+              ${u.initials}
+              ${u.online ? '<span class="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full bg-[#34C759] border border-canvas"></span>' : ''}
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="text-[12.5px] font-medium truncate">${u.name}</div>
+              <div class="text-[10.5px] text-txtsubtle truncate">${u.role || 'Member'} · ${u.online ? 'Online' : 'Offline'}</div>
+            </div>
+          </div>
+        `).join('');
+      } else if (state.inspectorTab === 'tasks') {
+        const list = isDm || isMail ? state.tasks.filter(t => t.channelId === ch.id) : state.tasks.filter(t => t.projectId === proj.id);
+        const filterHtml = (!isDm && !isMail) ? `
+          <div class="flex items-center gap-1 overflow-x-auto pb-1 mb-1">
+            <button onclick="state.inspectorListFilter='all'; renderInspector();" class="px-2 py-0.5 rounded-full text-[10.5px] font-medium border shrink-0 ${state.inspectorListFilter==='all' ? 'bg-accent text-white border-accent' : 'bg-canvas border-borderline text-txtmuted'}">All</button>
+            ${state.taskLists.map(tl => `<button onclick="state.inspectorListFilter='${tl.id}'; renderInspector();" class="px-2 py-0.5 rounded-full text-[10.5px] font-medium border shrink-0 ${state.inspectorListFilter===tl.id ? 'bg-accent text-white border-accent' : 'bg-canvas border-borderline text-txtmuted'}">${escapeHtml(tl.name)}</button>`).join('')}
+          </div>
+        ` : '';
+        const filtered = (!isDm && !isMail && state.inspectorListFilter !== 'all')
+          ? list.filter(t => (t.lists || []).includes(state.inspectorListFilter))
+          : list;
+        body.innerHTML = filterHtml + (filtered.length ? filtered.map(renderInspectorTaskRow).join('') : `<p class="text-[12px] text-txtsubtle p-2">No tasks here yet. Hover any message or email → Convert to Task.</p>`);
+      } else if (state.inspectorTab === 'board') {
+        const cols = [{ id: 'todo', label: 'To Do' }, { id: 'in_progress', label: 'In Progress' }, { id: 'done', label: 'Done' }];
+        body.innerHTML = cols.map(col => {
+          const items = state.tasks.filter(t => t.projectId === proj.id && t.status === col.id);
+          return `
+            <div class="mb-3">
+              <div class="flex items-center justify-between px-1 mb-1.5">
+                <span class="text-[10.5px] font-semibold uppercase tracking-wider text-txtsubtle">${col.label}</span>
+                <span class="text-[10.5px] text-txtsubtle tabular-nums">${items.length}</span>
+              </div>
+              <div class="space-y-1.5">${items.length ? items.map(renderInspectorTaskRow).join('') : `<div class="text-[11px] text-txtsubtle px-2 py-2 border border-dashed border-borderline rounded-lg">Empty</div>`}</div>
+            </div>
+          `;
+        }).join('');
+      } else if (state.inspectorTab === 'media') {
+        const mediaMsgs = state.messages.filter(m => m.channelId === ch.id && m.image);
+        body.innerHTML = mediaMsgs.length ? `<div class="grid grid-cols-2 gap-2">${mediaMsgs.map(m => `<button onclick="openLightbox('${m.id}')" class="aspect-square rounded-lg overflow-hidden border border-borderline bg-canvas hover:border-accent"><img src="${m.image}" class="w-full h-full object-cover" /></button>`).join('')}</div>` : `<p class="text-[12px] text-txtsubtle p-2">No shared images yet.</p>`;
+      } else if (state.inspectorTab === 'links') {
+        body.innerHTML = state.sharedLinks.map(l => `<div class="bg-canvas border border-borderline rounded-lg px-3 py-2.5"><div class="text-[12.5px] font-medium truncate">${l.label}</div><div class="text-[11px] text-accent truncate">${l.url}</div></div>`).join('');
+      } else {
+        const files = state.files.filter(f => isMail || f.projectId === proj.id);
+        body.innerHTML = files.map(f => `<div class="bg-canvas border border-borderline rounded-lg px-3 py-2.5 flex items-center justify-between hover:bg-hoverbg cursor-pointer"><div class="min-w-0"><div class="text-[12.5px] font-medium truncate">${f.name}</div><div class="text-[11px] text-txtsubtle">${f.meta}</div></div><span class="text-[10.5px] text-txtsubtle tabular-nums shrink-0">${f.date}</span></div>`).join('');
+      }
+    }
+
+    function renderInspectorTaskRow(t) {
+      const a = state.users[t.assignee] || state.users.you;
+      const listNames = (t.lists || []).map(lid => state.taskLists.find(l => l.id === lid)?.name).filter(Boolean);
+      return `
+        <div class="bg-canvas border border-borderline rounded-lg px-2.5 py-2 flex items-start gap-2 hover:border-accent/40 transition-colors">
+          <button onclick="toggleTask('${t.id}')" class="mt-0.5 w-4 h-4 rounded border flex items-center justify-center shrink-0 ${t.done ? 'bg-accent border-accent text-white' : 'border-txtmuted/50'}">
+            ${t.done ? '<svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
+          </button>
+          <div class="flex-1 min-w-0">
+            <div class="text-[12.5px] font-medium leading-snug ${t.done ? 'line-through text-txtsubtle' : 'text-txt'}">${escapeHtml(t.title)}</div>
+            ${listNames.length ? `<div class="mt-1 flex flex-wrap gap-1">${listNames.map(n => `<span class="text-[9.5px] px-1.5 py-0 rounded-full bg-accent/10 text-accent font-medium">${escapeHtml(n)}</span>`).join('')}</div>` : ''}
+            <div class="mt-1 flex items-center gap-2 text-[10.5px] text-txtsubtle tabular-nums"><span>${t.due}</span><span>·</span><span>${a.name}</span></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMobile() {
+      const body = document.getElementById('mobileBody');
+      document.querySelectorAll('.mobile-tab-btn').forEach(btn => {
+        const active = btn.dataset.mtab === state.mobileTab;
+        btn.className = `mobile-tab-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium ${active ? 'text-accent' : 'text-txtsubtle'}`;
+      });
+      if (state.mobileTab === 'mail') {
+        const mails = state.channels.filter(c => c.type === 'mail');
+        body.innerHTML = `<div class="flex items-center justify-between mb-3"><h2 class="text-[16px] font-bold tracking-heading">Unified Mail</h2><button onclick="openEmailModal()" class="text-[11px] font-medium text-accent">+ Compose</button></div><div class="space-y-2">${mails.map(m => `<button onclick="selectChannel('${m.id}'); state.mobileTab='chats'; toggleMobileMode();" class="w-full p-2.5 rounded-xl bg-elevated border border-borderline text-left"><div class="flex justify-between text-[11px]"><span class="font-semibold">${escapeHtml(m.fromName)}</span><span class="text-txtsubtle tabular-nums">${m.lastTime}</span></div><div class="text-[12px] truncate">${escapeHtml(m.subject)}</div></button>`).join('')}</div>`;
+      } else if (state.mobileTab === 'tasks') {
+        body.innerHTML = `<h2 class="text-[16px] font-bold tracking-heading mb-3">My Tasks</h2><div class="space-y-2">${state.tasks.map(renderInspectorTaskRow).join('')}</div>`;
+      } else if (state.mobileTab === 'projects') {
+        body.innerHTML = `<h2 class="text-[16px] font-bold tracking-heading mb-3">Guilds</h2><div class="space-y-2">${state.guilds.map(g => `<div class="p-3 rounded-xl bg-elevated border border-borderline flex items-center gap-2.5"><span class="w-8 h-8 rounded-lg text-white font-bold flex items-center justify-center" style="background:${g.color}">${g.initials}</span><div><div class="text-[13px] font-semibold">${g.name}</div><div class="text-[11px] text-txtsubtle">${g.sub}</div></div></div>`).join('')}</div>`;
+      } else {
+        const list = state.channels.filter(c => c.type !== 'mail');
+        body.innerHTML = `<h2 class="text-[16px] font-bold tracking-heading mb-3">Chats</h2><div class="space-y-1.5">${list.map(ch => `<button onclick="selectChannel('${ch.id}'); toggleMobileMode();" class="w-full p-2.5 rounded-xl bg-elevated border border-borderline flex items-center justify-between text-left"><div class="min-w-0"><div class="text-[13px] font-semibold truncate">${ch.name}</div><div class="text-[11px] text-txtsubtle truncate">${ch.lastPreview || ch.desc}</div></div>${ch.unread ? '<span class="w-2 h-2 rounded-full bg-accent shrink-0"></span>' : ''}</button>`).join('')}</div>`;
+      }
+    }
+
+    function renderAll() {
+      renderSidebar();
+      renderMessages();
+      renderInspector();
+      if (state.mobileMode) renderMobile();
+    }
+
+    const composerInput = document.getElementById('composerInput');
+    const attachMenu = document.getElementById('attachMenuPopover');
+
+    function hidePopover() { document.getElementById('composerPopover').classList.add('hidden'); }
+    function showPopover(header, items, onPick, mode = 'command') {
+      const pop = document.getElementById('composerPopover');
+      document.getElementById('popoverHeader').textContent = header;
+      const list = document.getElementById('popoverList');
+      list.innerHTML = items.map((it, i) => mode === 'mention' ? `
+        <button data-i="${i}" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-hoverbg flex items-center gap-2 text-[12px]">
+          <span class="relative w-6 h-6 rounded-full text-white text-[9.5px] font-semibold flex items-center justify-center shrink-0" style="background:${it.color}">${escapeHtml(it.initials)}${it.online ? '<span class="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full bg-[#34C759] border border-elevated"></span>' : ''}</span>
+          <div class="min-w-0 flex-1"><div class="font-medium text-txt truncate">${escapeHtml(it.label)}</div><div class="text-[10.5px] text-txtsubtle truncate">${escapeHtml(it.sub)}</div></div>
+        </button>
+      ` : `<button data-i="${i}" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-hoverbg flex items-center justify-between text-[12px]"><span class="font-medium text-txt">${escapeHtml(it.label)}</span><span class="text-[10.5px] text-txtsubtle">${escapeHtml(it.sub)}</span></button>`).join('');
+      list.querySelectorAll('button').forEach(b => b.addEventListener('click', () => onPick(items[b.dataset.i])));
+      pop.classList.remove('hidden');
+    }
+
+    let pendingTaskLists = ['today'];
+    const taskDraftState = { active: false, assignee: 'you', due: 'Today' };
+    const emailDraftState = { active: false };
+
+    function renderTaskDraftBar() {
+      const bar = document.getElementById('taskDraftBar');
+      if (!bar) return;
+      if (!taskDraftState.active) { bar.classList.add('hidden'); return; }
+      bar.classList.remove('hidden');
+      const listsEl = document.getElementById('taskDraftLists');
+      listsEl.innerHTML = state.taskLists.map(tl => {
+        const active = pendingTaskLists.includes(tl.id);
+        return `<button type="button" data-lid="${tl.id}" class="px-2 py-0.5 rounded-full text-[10.5px] font-medium border transition-colors shrink-0 ${active ? 'bg-accent text-white border-accent' : 'bg-canvas border-borderline text-txtmuted hover:text-txt'}">${escapeHtml(tl.name)}</button>`;
+      }).join('');
+      listsEl.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => {
+        const lid = btn.dataset.lid;
+        pendingTaskLists = pendingTaskLists.includes(lid) ? pendingTaskLists.filter(x => x !== lid) : [...pendingTaskLists, lid];
+        if (!pendingTaskLists.length) pendingTaskLists = ['today'];
+        renderTaskDraftBar();
+      }));
+    }
+
+    function openTaskBuilderModal(prefillTitle = '', prefillAssignee = 'you') {
+      closeEmailDraftBar();
+      pendingTaskLists = ['today'];
+      taskDraftState.active = true;
+      taskDraftState.assignee = prefillAssignee || 'you';
+      taskDraftState.due = 'Today';
+      document.getElementById('taskDraftAssignee').value = taskDraftState.assignee;
+      document.getElementById('taskDraftDue').value = taskDraftState.due;
+      renderTaskDraftBar();
+      composerInput.value = prefillTitle;
+      composerInput.placeholder = 'Task title · toggle lists above & press Enter…';
+      composerInput.focus();
+    }
+
+    function closeTaskDraftBar() {
+      taskDraftState.active = false;
+      renderTaskDraftBar();
+      const ch = getActiveChannel();
+      composerInput.placeholder = ch.type === 'mail'
+        ? `Reply to ${ch.fromName} via ${MAIL_ACCOUNTS[ch.account]?.label || 'Company'} mail…`
+        : (ch.type === 'dm' ? `Message ${ch.name} · + to attach, /task, /mail` : `Message ${ch.name} · /task, /assign, /mail, @mention`);
+    }
+
+    document.getElementById('cancelReplyBtn').addEventListener('click', () => {
+      state.replyingTo = null;
+      state.editingMessageId = null;
+      document.getElementById('replyPreviewBar').classList.add('hidden');
+      document.getElementById('composerInput').value = '';
+    });
+    document.getElementById('cancelTaskDraftBtn').addEventListener('click', () => { composerInput.value = ''; closeTaskDraftBar(); });
+    document.getElementById('taskDraftAssignee').addEventListener('change', e => { taskDraftState.assignee = e.target.value; });
+    document.getElementById('taskDraftDue').addEventListener('change', e => { taskDraftState.due = e.target.value; });
+    document.getElementById('quickAddListBtn').addEventListener('click', () => {
+      const inp = document.getElementById('quickNewListInput');
+      const name = inp.value.trim();
+      if (!name) return;
+      const id = 'list-' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + Date.now().toString().slice(-3);
+      state.taskLists.push({ id, name });
+      pendingTaskLists.push(id);
+      inp.value = '';
+      renderTaskDraftBar();
+    });
+
+    function sendComposerMessage() {
+      const text = composerInput.value.trim();
+      if (!text) return;
+      const ch = getActiveChannel();
+      const time = getNowTime();
+
+      if (state.editingMessageId) {
+        const msg = state.messages.find(m => m.id === state.editingMessageId);
+        if (msg) {
+          msg.text = text;
+          msg.edited = true;
+        }
+        state.editingMessageId = null;
+        document.getElementById('replyPreviewBar').classList.add('hidden');
+        composerInput.value = '';
+        composerInput.style.height = 'auto';
+        renderAll();
+        showToast('Message updated');
+        return;
+      }
+
+      if (emailDraftState.active) {
+        const account = document.getElementById('emailFromSelect').value;
+        const to = document.getElementById('emailToInput').value.trim();
+        const subject = document.getElementById('emailSubjectInput').value.trim() || 'No subject';
+        if (!to) { showToast('Enter a recipient email'); document.getElementById('emailToInput').focus(); return; }
+        const acc = MAIL_ACCOUNTS[account] || MAIL_ACCOUNTS.company;
+        const newMailId = 'mail-' + Date.now();
+        state.channels.unshift({
+          id: newMailId, type: 'mail', account,
+          fromName: to.split('@')[0], fromEmail: to, subject,
+          desc: `${acc.label} Mail · ${to}`, unread: false, lastTime: time,
+        });
+        state.messages.push({
+          id: 'em-' + Date.now(), channelId: newMailId, author: 'you',
+          fromLabel: `You <${acc.email}>`, toLabel: to, time, subject, text,
+        });
+        composerInput.value = '';
+        closeEmailDraftBar();
+        selectChannel(newMailId);
+        showToast(`Email sent via ${acc.label}`);
+        return;
+      }
+
+      if (taskDraftState.active) {
+        const msgId = 'm-' + Date.now();
+        const lists = pendingTaskLists.length ? [...pendingTaskLists] : ['today'];
+        const listLabels = lists.map(lid => state.taskLists.find(l => l.id === lid)?.name).filter(Boolean);
+        const assignee = document.getElementById('taskDraftAssignee')?.value || taskDraftState.assignee;
+        const due = document.getElementById('taskDraftDue')?.value || taskDraftState.due;
+        state.messages.push({ id: msgId, channelId: ch.id, author: 'you', time, text: `Created task: ${text} [${listLabels.join(', ')}]`, receipt: 'read' });
+        state.tasks.unshift({ id: 't-' + Date.now(), projectId: ch.projectId || 'p-core', channelId: ch.id, title: text, assignee, due, status: 'todo', done: false, lists, fromMessageId: msgId });
+        state.inspectorOpen = true;
+        state.inspectorTab = 'tasks';
+        composerInput.value = '';
+        composerInput.style.height = 'auto';
+        closeTaskDraftBar();
+        hidePopover();
+        renderAll();
+        scrollToBottom();
+        showToast(`Task added to ${listLabels.length} list(s)`);
+        return;
+      }
+
+      if (text === '/task' || text.startsWith('/task ')) {
+        composerInput.value = ''; composerInput.style.height = 'auto'; hidePopover(); openTaskBuilderModal(text.slice(5).trim(), 'you'); return;
+      }
+      if (text === '/mail' || text.startsWith('/mail ')) {
+        composerInput.value = ''; composerInput.style.height = 'auto'; hidePopover(); openEmailModal(text.slice(5).trim()); return;
+      }
+      if (text.startsWith('/project ')) {
+        const name = text.slice(9).trim();
+        if (name) {
+          state.projects.push({ id: 'p-' + Date.now(), name });
+          state.messages.push({ id: 'm-' + Date.now(), channelId: ch.id, author: 'you', time, text: `Linked project: ${name}`, receipt: 'read' });
+          showToast(`Project "${name}" added`);
+        }
+        composerInput.value = ''; composerInput.style.height = 'auto'; hidePopover(); renderAll(); scrollToBottom(); return;
+      }
+      if (text.startsWith('/assign ')) {
+        const parts = text.slice(8).trim().split(/\s+/);
+        const handle = (parts[0] || '').replace(/^@/, '').toLowerCase();
+        const title = parts.slice(1).join(' ').trim() || 'Follow up item';
+        const userKey = Object.keys(state.users).find(k => k === handle || state.users[k].name.toLowerCase().startsWith(handle)) || 'you';
+        const msgId = 'm-' + Date.now();
+        state.messages.push({ id: msgId, channelId: ch.id, author: 'you', time, text: `Assigned "${title}" to @${userKey}`, receipt: 'read' });
+        state.tasks.unshift({ id: 't-' + Date.now(), projectId: ch.projectId || 'p-core', channelId: ch.id, title, assignee: userKey, due: 'Today', status: 'todo', done: false, lists: ['today'], fromMessageId: msgId });
+        composerInput.value = ''; composerInput.style.height = 'auto'; hidePopover(); renderAll(); scrollToBottom();
+        showToast(`Assigned to ${state.users[userKey].name}`);
+        return;
+      }
+
+      if (ch.type === 'mail') {
+        const acc = MAIL_ACCOUNTS[ch.account] || MAIL_ACCOUNTS.company;
+        state.messages.push({ id: 'em-' + Date.now(), channelId: ch.id, author: 'you', fromLabel: `You <${acc.email}>`, toLabel: ch.fromEmail, time, subject: 'Re: ' + ch.subject, text });
+        ch.lastTime = time;
+        showToast(`Reply sent via ${acc.label}`);
+      } else {
+        const msgObj = { id: 'm-' + Date.now(), channelId: ch.id, author: 'you', time, text, receipt: 'read' };
+        if (state.replyingTo) {
+          msgObj.replyTo = state.replyingTo.snippet;
+          state.replyingTo = null;
+          document.getElementById('replyPreviewBar').classList.add('hidden');
+        }
+        state.messages.push(msgObj);
+        if (ch.type === 'dm') { ch.lastPreview = text; ch.lastTime = time; ch.lastRead = true; }
+      }
+      composerInput.value = '';
+      composerInput.style.height = 'auto';
+      hidePopover(); renderAll(); scrollToBottom();
+    }
+
+    composerInput.addEventListener('input', () => {
+      composerInput.style.height = 'auto';
+      composerInput.style.height = Math.min(144, composerInput.scrollHeight) + 'px';
+      const val = composerInput.value;
+      const assignMatch = val.match(/^\/assign\s+@?([a-zA-Z0-9._-]*)$/i);
+      if (assignMatch) {
+        const q = assignMatch[1].toLowerCase();
+        const matches = Object.entries(state.users).filter(([k, u]) => k !== 'you' && (k.includes(q) || u.name.toLowerCase().includes(q))).map(([k, u]) => ({ handle: '@' + k, label: u.name, sub: u.online ? 'Online · Available' : 'Offline', initials: u.initials, color: u.color, online: u.online }));
+        if (matches.length) showPopover('Assign to', matches, it => { composerInput.value = `/assign ${it.handle} `; hidePopover(); composerInput.focus(); }, 'mention');
+        else hidePopover();
+        return;
+      }
+      if (val === '/' || val.startsWith('/t') || val.startsWith('/p') || val.startsWith('/a') || val.startsWith('/m')) {
+        const cmds = [
+          { cmd: '/task', desc: 'Open multi-list task builder' },
+          { cmd: '/assign', desc: 'Assign a task to a teammate' },
+          { cmd: '/mail', desc: 'Compose Company / Google / Personal email' },
+          { cmd: '/project', desc: 'Link a project milestone' },
+        ].filter(c => c.cmd.startsWith(val) || val === '/');
+        showPopover('Slash Commands', cmds.map(c => ({ label: c.cmd, sub: c.desc })), it => {
+          if (it.label === '/task') { composerInput.value = ''; hidePopover(); openTaskBuilderModal('', 'you'); }
+          else if (it.label === '/mail') { composerInput.value = ''; hidePopover(); openEmailModal(); }
+          else { composerInput.value = it.label + ' '; hidePopover(); composerInput.focus(); }
+        }, 'command');
+      } else {
+        const atMatch = val.match(/(?:^|\s)@([a-zA-Z0-9._-]*)$/);
+        if (atMatch) {
+          const q = atMatch[1].toLowerCase();
+          const matches = Object.entries(state.users).filter(([k, u]) => k !== 'you' && (k.includes(q) || u.name.toLowerCase().includes(q))).map(([k, u]) => ({ handle: '@' + k, label: u.name, sub: u.online ? 'Online' : 'Offline', initials: u.initials, color: u.color, online: u.online }));
+          if (matches.length) showPopover('Mention Teammate', matches, it => { composerInput.value = val.replace(/@([a-zA-Z0-9._-]*)$/, it.handle + ' '); hidePopover(); composerInput.focus(); }, 'mention');
+          else hidePopover();
+        } else hidePopover();
+      }
+    });
+    composerInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendComposerMessage(); }
+      if (e.key === 'Escape') {
+        hidePopover();
+        if (state.editingMessageId || state.replyingTo) {
+          state.editingMessageId = null;
+          state.replyingTo = null;
+          document.getElementById('replyPreviewBar').classList.add('hidden');
+          composerInput.value = '';
+        }
+        if (taskDraftState.active) { composerInput.value = ''; closeTaskDraftBar(); }
+        if (emailDraftState.active) { composerInput.value = ''; closeEmailDraftBar(); }
+      }
+    });
+    document.getElementById('sendMsgBtn').addEventListener('click', sendComposerMessage);
+
+    // In-chat search toggle
+    document.getElementById('headerSearchToggleBtn').addEventListener('click', () => {
+      const bar = document.getElementById('inChatSearchBar');
+      bar.classList.toggle('hidden');
+      if (!bar.classList.contains('hidden')) document.getElementById('inChatSearchInput').focus();
+      else { state.chatSearch = ''; document.getElementById('inChatSearchInput').value = ''; renderMessages(); }
+    });
+    document.getElementById('closeInChatSearchBtn').addEventListener('click', () => {
+      document.getElementById('inChatSearchBar').classList.add('hidden');
+      state.chatSearch = ''; document.getElementById('inChatSearchInput').value = ''; renderMessages();
+    });
+    document.getElementById('inChatSearchInput').addEventListener('input', e => {
+      state.chatSearch = e.target.value; renderMessages();
+    });
+
+    // Add channel quick action
+    document.getElementById('addChannelBtn').addEventListener('click', () => {
+      const id = 'ch-' + Date.now();
+      const name = '#notes-' + String(state.channels.filter(c => c.type === 'work').length + 1);
+      state.channels.push({ id, guildId: state.activeGuildId, type: 'work', projectId: 'p-core', name, desc: 'New team channel', unread: false });
+      selectChannel(id);
+      showToast(`Created ${name}`);
+    });
+
+    // Audio Recorder
+    function updateRecordingUi() {
+      const def = document.getElementById('composerDefaultRow');
+      const rec = document.getElementById('composerRecordingRow');
+      const timer = document.getElementById('recordingTimer');
+      if (state.recording.active && !state.recording.isMobile) {
+        def.classList.add('hidden'); rec.classList.remove('hidden');
+        if (timer) timer.textContent = formatDuration(state.recording.seconds);
+      } else {
+        def.classList.remove('hidden'); rec.classList.add('hidden');
+      }
+    }
+    function startAudioRecording(channelId, isMobile = false) {
+      if (state.recording.active) return;
+      state.recording = { active: true, seconds: 0, targetChannelId: channelId || state.activeChannelId, isMobile, intervalId: null };
+      hidePopover(); attachMenu.classList.add('hidden');
+      state.recording.intervalId = setInterval(() => { state.recording.seconds += 1; updateRecordingUi(); }, 1000);
+      updateRecordingUi();
+    }
+    function cancelAudioRecording() {
+      if (state.recording.intervalId) clearInterval(state.recording.intervalId);
+      state.recording = { active: false, seconds: 0, intervalId: null, targetChannelId: null, isMobile: false };
+      updateRecordingUi(); showToast('Voice note discarded');
+    }
+    function sendAudioRecording() {
+      if (!state.recording.active) return;
+      if (state.recording.intervalId) clearInterval(state.recording.intervalId);
+      const duration = formatDuration(Math.max(1, state.recording.seconds));
+      const ch = state.channels.find(c => c.id === state.recording.targetChannelId) || getActiveChannel();
+      const time = getNowTime();
+      state.messages.push({ id: 'vn-' + Date.now(), channelId: ch.id, author: 'you', time, type: 'voice', duration, text: `Voice note (${duration})`, receipt: 'read' });
+      if (ch.type === 'dm') { ch.lastPreview = `Voice note (${duration})`; ch.lastTime = time; ch.lastRead = true; }
+      state.recording = { active: false, seconds: 0, intervalId: null, targetChannelId: null, isMobile: false };
+      updateRecordingUi(); renderAll(); scrollToBottom(); showToast(`Voice note sent (${duration})`);
+    }
+    document.getElementById('recordAudioBtn').addEventListener('click', () => startAudioRecording(state.activeChannelId, false));
+    document.getElementById('cancelRecordingBtn').addEventListener('click', cancelAudioRecording);
+    document.getElementById('sendRecordingBtn').addEventListener('click', sendAudioRecording);
+
+    // Attach Menu & Email Modal
+    document.getElementById('attachMenuBtn').addEventListener('click', e => { e.stopPropagation(); attachMenu.classList.toggle('hidden'); });
+    document.addEventListener('click', () => attachMenu.classList.add('hidden'));
+    document.getElementById('attachPhotosBtn').addEventListener('click', () => { attachMenu.classList.add('hidden'); document.getElementById('mediaFileInput').click(); });
+    document.getElementById('mediaFileInput').addEventListener('change', e => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      Promise.all(files.map(f => new Promise(res => { const r = new FileReader(); r.onload = () => res({ src: r.result, name: f.name }); r.readAsDataURL(f); }))).then(items => { openMediaEditor(items); e.target.value = ''; });
+    });
+    document.getElementById('attachSampleBtn').addEventListener('click', () => { attachMenu.classList.add('hidden'); openMediaEditor(SAMPLE_PHOTOS.map((src, i) => ({ src, name: `Sample ${i + 1}` }))); });
+    document.getElementById('attachDocBtn').addEventListener('click', () => {
+      attachMenu.classList.add('hidden');
+      const ch = getActiveChannel();
+      state.messages.push({ id: 'doc-' + Date.now(), channelId: ch.id, author: 'you', time: getNowTime(), text: '📎 Shared file: Acme_Spec_v2.4.pdf (1.2 MB)', receipt: 'read' });
+      renderAll(); scrollToBottom(); showToast('Document shared');
+    });
+    document.getElementById('attachQuickTaskBtn').addEventListener('click', () => { attachMenu.classList.add('hidden'); openTaskBuilderModal('', 'you'); });
+
+    function openEmailModal(prefillTo = '', prefillAccount = 'company') {
+      closeTaskDraftBar();
+      const ch = getActiveChannel();
+      const defaultTo = prefillTo || (ch.type === 'dm' ? (state.users[ch.userId]?.email || '') : (ch.type === 'mail' ? ch.fromEmail : 'team@acme.studio'));
+      document.getElementById('emailFromSelect').value = MAIL_ACCOUNTS[prefillAccount] ? prefillAccount : 'company';
+      document.getElementById('emailToInput').value = defaultTo;
+      document.getElementById('emailSubjectInput').value = '';
+      emailDraftState.active = true;
+      document.getElementById('emailDraftBar').classList.remove('hidden');
+      composerInput.placeholder = 'Write your email message & press Enter to send…';
+      composerInput.focus();
+    }
+    function closeEmailDraftBar() {
+      emailDraftState.active = false;
+      const bar = document.getElementById('emailDraftBar');
+      if (bar) bar.classList.add('hidden');
+      const ch = getActiveChannel();
+      composerInput.placeholder = ch.type === 'mail'
+        ? `Reply to ${ch.fromName} via ${MAIL_ACCOUNTS[ch.account]?.label || 'Company'} mail…`
+        : (ch.type === 'dm' ? `Message ${ch.name} · + to attach, /task, /mail` : `Message ${ch.name} · /task, /assign, /mail, @mention`);
+    }
+    function closeEmailModal() { closeEmailDraftBar(); }
+    document.getElementById('openEmailModalBtn').addEventListener('click', () => openEmailModal());
+    document.getElementById('sidebarComposeMailBtn').addEventListener('click', () => openEmailModal());
+    document.getElementById('headerMailReplyBtn').addEventListener('click', () => { const ch = getActiveChannel(); openEmailModal(ch.fromEmail, ch.account); });
+    document.getElementById('attachEmailBtn').addEventListener('click', () => { attachMenu.classList.add('hidden'); openEmailModal(); });
+    document.getElementById('cancelEmailDraftBtn').addEventListener('click', closeEmailDraftBar);
+
+    // Media Editor & Lightbox
+    const editorCanvas = document.getElementById('editorCanvas');
+    const editorCtx = editorCanvas.getContext('2d');
+    function openMediaEditor(items) {
+      if (!items || !items.length) return;
+      editorState.items = items; editorState.activeIndex = 0; editorState.rotation = 0;
+      editorState.filterId = 'original'; editorState.cropMode = 'free'; editorState.strokes = []; editorState.texts = [];
+      document.getElementById('editorCaptionInput').value = '';
+      document.getElementById('editorCropLabel').textContent = 'Free';
+      document.getElementById('mediaEditorModal').classList.remove('hidden');
+      renderEditorFilters(); renderEditorThumbStrip(); loadActiveEditorImage();
+    }
+    function closeMediaEditor() { document.getElementById('mediaEditorModal').classList.add('hidden'); }
+    function renderEditorFilters() {
+      const bar = document.getElementById('editorFiltersBar');
+      bar.innerHTML = EDITOR_FILTERS.map(f => `<button data-fid="${f.id}" class="px-3 py-1 rounded-full text-[11.5px] font-medium border transition-colors ${editorState.filterId === f.id ? 'bg-[#007AFF] border-[#007AFF] text-white' : 'bg-white/5 border-white/15 text-white/80 hover:bg-white/10'}">${f.label}</button>`).join('');
+      bar.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => { editorState.filterId = btn.dataset.fid; renderEditorFilters(); drawEditorCanvas(); }));
+    }
+    function renderEditorThumbStrip() {
+      const strip = document.getElementById('editorThumbStrip');
+      if (editorState.items.length <= 1) { strip.classList.add('hidden'); return; }
+      strip.classList.remove('hidden');
+      strip.innerHTML = editorState.items.map((it, idx) => `<button data-idx="${idx}" class="w-12 h-12 rounded-lg overflow-hidden border-2 ${idx === editorState.activeIndex ? 'border-[#007AFF]' : 'border-white/15 opacity-70'}"><img src="${it.src}" class="w-full h-full object-cover" /></button>`).join('');
+      strip.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => { editorState.activeIndex = Number(btn.dataset.idx); editorState.strokes = []; editorState.texts = []; editorState.rotation = 0; renderEditorThumbStrip(); loadActiveEditorImage(); }));
+    }
+    function loadActiveEditorImage() {
+      const item = editorState.items[editorState.activeIndex];
+      if (!item) return;
+      const img = new Image();
+      img.onload = () => { editorState.imgObj = img; drawEditorCanvas(); renderEditorTextLayer(); };
+      img.src = item.src;
+    }
+    function drawEditorCanvas(forExport = false) {
+      const img = editorState.imgObj; if (!img) return;
+      const rotated = editorState.rotation % 180 !== 0;
+      const baseW = rotated ? img.height : img.width;
+      const baseH = rotated ? img.width : img.height;
+      const scale = Math.min(1, 960 / Math.max(baseW, baseH));
+      editorCanvas.width = Math.round(baseW * scale);
+      editorCanvas.height = Math.round(baseH * scale);
+      editorCtx.save();
+      editorCtx.clearRect(0, 0, editorCanvas.width, editorCanvas.height);
+      editorCtx.filter = (EDITOR_FILTERS.find(f => f.id === editorState.filterId) || EDITOR_FILTERS[0]).css;
+      editorCtx.translate(editorCanvas.width / 2, editorCanvas.height / 2);
+      editorCtx.rotate((editorState.rotation * Math.PI) / 180);
+      editorCtx.drawImage(img, (-img.width * scale) / 2, (-img.height * scale) / 2, img.width * scale, img.height * scale);
+      editorCtx.restore();
+      editorState.strokes.forEach(st => {
+        if (!st.points.length) return;
+        editorCtx.save(); editorCtx.strokeStyle = st.color; editorCtx.lineWidth = st.size; editorCtx.lineCap = 'round'; editorCtx.lineJoin = 'round';
+        editorCtx.beginPath(); st.points.forEach((p, i) => i === 0 ? editorCtx.moveTo(p.x, p.y) : editorCtx.lineTo(p.x, p.y)); editorCtx.stroke(); editorCtx.restore();
+      });
+      const cropFrame = document.getElementById('editorCropFrame');
+      if (!forExport && editorState.cropMode !== 'free') {
+        cropFrame.classList.remove('hidden');
+        cropFrame.style.inset = editorState.cropMode === '1:1' ? '8% 18%' : (editorState.cropMode === '4:3' ? '10% 10%' : '18% 4%');
+      } else cropFrame.classList.add('hidden');
+      if (forExport) {
+        editorState.texts.forEach(t => {
+          editorCtx.save(); editorCtx.font = '700 32px Inter, sans-serif'; editorCtx.textAlign = 'center'; editorCtx.fillStyle = t.color;
+          editorCtx.shadowColor = 'rgba(0,0,0,0.45)'; editorCtx.shadowBlur = 8; editorCtx.fillText(t.text, t.x * editorCanvas.width, t.y * editorCanvas.height); editorCtx.restore();
+        });
+      }
+    }
+    function renderEditorTextLayer() {
+      const layer = document.getElementById('editorTextLayer');
+      layer.innerHTML = editorState.texts.map(t => `<div data-tid="${t.id}" contenteditable="true" class="pointer-events-auto absolute px-2 py-0.5 font-bold text-[20px] leading-tight cursor-move focus:outline-none focus:ring-2 focus:ring-[#007AFF] rounded" style="left:${t.x*100}%; top:${t.y*100}%; transform:translate(-50%,-50%); color:${t.color}; text-shadow:0 2px 8px rgba(0,0,0,0.55);">${escapeHtml(t.text)}</div>`).join('');
+      layer.querySelectorAll('[data-tid]').forEach(el => {
+        el.addEventListener('input', () => { const item = editorState.texts.find(x => x.id === el.dataset.tid); if (item) item.text = el.textContent; });
+        let dragging = false;
+        el.addEventListener('pointerdown', () => { dragging = true; });
+        window.addEventListener('pointermove', e => {
+          if (!dragging) return;
+          const rect = editorCanvas.getBoundingClientRect();
+          const item = editorState.texts.find(x => x.id === el.dataset.tid);
+          if (!item || !rect.width || !rect.height) return;
+          item.x = Math.max(0.05, Math.min(0.95, (e.clientX - rect.left) / rect.width));
+          item.y = Math.max(0.05, Math.min(0.95, (e.clientY - rect.top) / rect.height));
+          el.style.left = `${item.x * 100}%`; el.style.top = `${item.y * 100}%`;
+        });
+        window.addEventListener('pointerup', () => { dragging = false; });
+      });
+    }
+    function getCanvasCoords(e) {
+      const rect = editorCanvas.getBoundingClientRect();
+      return { x: ((e.clientX - rect.left) / rect.width) * editorCanvas.width, y: ((e.clientY - rect.top) / rect.height) * editorCanvas.height };
+    }
+    editorCanvas.addEventListener('mousedown', e => { editorState.drawing = true; editorState.currentStroke = { color: editorState.color, size: editorState.brushSize, points: [getCanvasCoords(e)] }; editorState.strokes.push(editorState.currentStroke); drawEditorCanvas(); });
+    editorCanvas.addEventListener('mousemove', e => { if (!editorState.drawing || !editorState.currentStroke) return; editorState.currentStroke.points.push(getCanvasCoords(e)); drawEditorCanvas(); });
+    window.addEventListener('mouseup', () => { editorState.drawing = false; editorState.currentStroke = null; });
+    document.getElementById('editorCloseBtn').addEventListener('click', closeMediaEditor);
+    document.getElementById('editorRotateBtn').addEventListener('click', () => { editorState.rotation = (editorState.rotation + 90) % 360; drawEditorCanvas(); });
+    document.getElementById('editorUndoBtn').addEventListener('click', () => { editorState.strokes.pop(); drawEditorCanvas(); });
+    document.getElementById('editorCropCycleBtn').addEventListener('click', () => { const order = ['free','1:1','16:9','4:3']; const next = order[(order.indexOf(editorState.cropMode)+1)%order.length]; editorState.cropMode = next; document.getElementById('editorCropLabel').textContent = next==='free'?'Free':next; drawEditorCanvas(); });
+    document.getElementById('editorAddTextBtn').addEventListener('click', () => { editorState.texts.push({ id: 'txt-'+Date.now(), text: 'Note', x: 0.5, y: 0.5, color: editorState.color }); renderEditorTextLayer(); });
+    document.getElementById('editorBrushSize').addEventListener('input', e => { editorState.brushSize = Number(e.target.value); });
+    document.querySelectorAll('.editor-color-btn').forEach(btn => btn.addEventListener('click', () => { editorState.color = btn.dataset.color; document.querySelectorAll('.editor-color-btn').forEach(b => b.classList.replace('border-accent','border-transparent')); btn.classList.replace('border-transparent','border-accent'); }));
+    document.getElementById('editorSendBtn').addEventListener('click', () => {
+      drawEditorCanvas(true);
+      const dataUrl = editorCanvas.toDataURL('image/png');
+      const caption = document.getElementById('editorCaptionInput').value.trim();
+      const ch = getActiveChannel();
+      state.messages.push({ id: 'img-'+Date.now(), channelId: ch.id, author: 'you', time: getNowTime(), image: dataUrl, text: caption || 'Photo', receipt: 'read' });
+      closeMediaEditor(); renderAll(); scrollToBottom(); showToast('Image sent');
+    });
+
+    function openLightbox(messageId) {
+      const m = state.messages.find(x => x.id === messageId);
+      if (!m || !m.image) return;
+      lightboxState.messageId = m.id; lightboxState.src = m.image; lightboxState.zoom = 1;
+      document.getElementById('lightboxImg').src = m.image;
+      document.getElementById('lightboxImg').style.transform = 'scale(1)';
+      document.getElementById('lightboxZoomLabel').textContent = '100%';
+      document.getElementById('lightboxCaption').textContent = m.text || '';
+      document.getElementById('lightboxDownloadBtn').href = m.image;
+      document.getElementById('lightboxModal').classList.remove('hidden');
+    }
+    function closeLightbox() { document.getElementById('lightboxModal').classList.add('hidden'); }
+    function updateLightboxZoom(delta) {
+      lightboxState.zoom = Math.max(0.5, Math.min(3, +(lightboxState.zoom + delta).toFixed(2)));
+      document.getElementById('lightboxImg').style.transform = `scale(${lightboxState.zoom})`;
+      document.getElementById('lightboxZoomLabel').textContent = `${Math.round(lightboxState.zoom * 100)}%`;
+    }
+    document.getElementById('lightboxCloseBtn').addEventListener('click', closeLightbox);
+    document.getElementById('lightboxZoomInBtn').addEventListener('click', () => updateLightboxZoom(0.25));
+    document.getElementById('lightboxZoomOutBtn').addEventListener('click', () => updateLightboxZoom(-0.25));
+    document.getElementById('lightboxEditResendBtn').addEventListener('click', () => { const src = lightboxState.src; closeLightbox(); openMediaEditor([{ src, name: 'Edit' }]); });
+    document.getElementById('lightboxToTaskBtn').addEventListener('click', () => { if (lightboxState.messageId) convertMessageToTask(lightboxState.messageId); closeLightbox(); });
+
+    // Voice Controls & Command Palette (⌘K)
+    document.getElementById('leaveVoiceBtn').addEventListener('click', () => { state.voice.channelId = null; renderSidebar(); showToast('Disconnected from voice'); });
+    document.getElementById('voiceMuteBtn').addEventListener('click', () => { state.voice.muted = !state.voice.muted; renderSidebar(); showToast(state.voice.muted ? 'Mic muted' : 'Mic unmuted'); });
+    document.getElementById('voiceDeafenBtn').addEventListener('click', () => { state.voice.deafened = !state.voice.deafened; renderSidebar(); showToast(state.voice.deafened ? 'Audio deafened' : 'Audio restored'); });
+    document.getElementById('voiceShareBtn').addEventListener('click', () => { state.voice.sharing = !state.voice.sharing; renderSidebar(); showToast(state.voice.sharing ? 'Screen sharing started' : 'Screen sharing stopped'); });
+    document.getElementById('railMailShortcutBtn').addEventListener('click', () => { const firstMail = state.channels.find(c => c.type === 'mail'); if (firstMail) selectChannel(firstMail.id); });
+    document.getElementById('addGuildBtn').addEventListener('click', () => {
+      const id = 'g-' + Date.now();
+      state.guilds.push({ id, name: 'New Guild', initials: 'N', color: '#FF9500', sub: 'Custom Server' });
+      state.channels.push({ id: 'ch-' + Date.now(), guildId: id, type: 'work', projectId: 'p-core', name: '#general', desc: 'General channel', unread: false });
+      selectGuild(id);
+      showToast('Created new Discord guild');
+    });
+
+    function openCmdPalette() {
+      const modal = document.getElementById('cmdPaletteModal');
+      modal.classList.remove('hidden');
+      const inp = document.getElementById('cmdSearchInput');
+      inp.value = ''; cmdState.activeIndex = 0; renderCmdList('');
+      requestAnimationFrame(() => inp.focus());
+    }
+    function closeCmdPalette() {
+      document.getElementById('cmdPaletteModal').classList.add('hidden');
+      cmdState.activeIndex = 0;
+    }
+    function renderCmdList(q) {
+      const term = (q || '').toLowerCase().trim();
+      const items = [
+        ...state.guilds.map(g => ({ label: `Guild: ${g.name}`, sub: 'Discord Server', action: () => selectGuild(g.id) })),
+        ...state.channels.map(c => ({ label: c.type === 'mail' ? `Mail: ${c.subject}` : c.name, sub: c.type === 'mail' ? `${MAIL_ACCOUNTS[c.account]?.label} Mail` : (c.type === 'dm' ? 'Personal Chat' : 'Text Channel'), action: () => selectChannel(c.id) })),
+        ...state.voiceChannels.map(v => ({ label: `Join Voice: ${v.name}`, sub: 'Voice Room', action: () => joinVoiceChannel(v.id) })),
+        { label: 'Compose Unified Email (/mail)', sub: 'Mail', action: () => openEmailModal() },
+        { label: 'New Multi-List Task (/task)', sub: 'Tasks', action: () => openTaskBuilderModal('', 'you') },
+        { label: 'Toggle Light / Dark Mode', sub: 'Appearance', action: () => document.documentElement.classList.toggle('dark') },
+        { label: 'Toggle Mobile KMP Preview', sub: 'Layout', action: toggleMobileMode },
+      ].filter(i => !term || i.label.toLowerCase().includes(term) || i.sub.toLowerCase().includes(term));
+      cmdState.items = items;
+      if (cmdState.activeIndex >= items.length) cmdState.activeIndex = 0;
+      const list = document.getElementById('cmdList');
+      if (!items.length) { list.innerHTML = `<div class="px-3 py-6 text-center text-[12px] text-txtsubtle">No matching channels, mails, or actions.</div>`; return; }
+      list.innerHTML = items.map((it, idx) => `<button data-idx="${idx}" class="w-full px-3 py-2 rounded-lg flex items-center justify-between text-left text-[12.5px] transition-colors ${idx === cmdState.activeIndex ? 'bg-accent/10 text-accent' : 'hover:bg-hoverbg text-txt'}"><span class="font-medium truncate">${escapeHtml(it.label)}</span><span class="text-[10.5px] text-txtsubtle shrink-0">${it.sub}</span></button>`).join('');
+      list.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { const item = cmdState.items[Number(b.dataset.idx)]; if (item) { item.action(); closeCmdPalette(); } }));
+    }
+    const cmdModalEl = document.getElementById('cmdPaletteModal');
+    const cmdSearchEl = document.getElementById('cmdSearchInput');
+    document.getElementById('openCmdPaletteBtn').addEventListener('click', openCmdPalette);
+    document.getElementById('closeCmdBtn').addEventListener('click', closeCmdPalette);
+    cmdModalEl.addEventListener('click', e => { if (e.target === cmdModalEl) closeCmdPalette(); });
+    cmdSearchEl.addEventListener('input', e => { cmdState.activeIndex = 0; renderCmdList(e.target.value); });
+    cmdSearchEl.addEventListener('keydown', e => {
+      if (e.key === 'ArrowDown') { e.preventDefault(); if (!cmdState.items.length) return; cmdState.activeIndex = (cmdState.activeIndex + 1) % cmdState.items.length; renderCmdList(cmdSearchEl.value); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); if (!cmdState.items.length) return; cmdState.activeIndex = (cmdState.activeIndex - 1 + cmdState.items.length) % cmdState.items.length; renderCmdList(cmdSearchEl.value); }
+      else if (e.key === 'Enter') { e.preventDefault(); const item = cmdState.items[cmdState.activeIndex]; if (item) { item.action(); closeCmdPalette(); } }
+    });
+    document.addEventListener('keydown', e => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); if (!cmdModalEl.classList.contains('hidden')) closeCmdPalette(); else openCmdPalette(); }
+      if (e.key === 'Escape') { closeCmdPalette(); closeLightbox(); closeEmailModal(); }
+    });
+
+    function toggleMobileMode() {
+      state.mobileMode = !state.mobileMode;
+      document.getElementById('desktopShell').classList.toggle('hidden', state.mobileMode);
+      document.getElementById('mobileShell').classList.toggle('hidden', !state.mobileMode);
+      document.getElementById('mobileToggleLabel').textContent = state.mobileMode ? 'Desktop View' : 'Mobile KMP';
+      if (state.mobileMode) renderMobile();
+    }
+    document.getElementById('mobileToggleBtn').addEventListener('click', toggleMobileMode);
+    document.getElementById('themeToggleBtn').addEventListener('click', () => document.documentElement.classList.toggle('dark'));
+    document.getElementById('toggleSidebarBtn').addEventListener('click', () => document.getElementById('leftSidebar').classList.toggle('hidden'));
+    document.getElementById('toggleInspectorBtn').addEventListener('click', () => { state.inspectorOpen = !state.inspectorOpen; renderInspector(); });
+    document.getElementById('headerInspectorBtn').addEventListener('click', () => { state.inspectorOpen = !state.inspectorOpen; renderInspector(); });
+    document.getElementById('closeInspectorBtn').addEventListener('click', () => { state.inspectorOpen = false; renderInspector(); });
+    document.getElementById('focusBtn').addEventListener('click', () => { state.inspectorOpen = true; state.inspectorTab = 'tasks'; state.inspectorListFilter = 'today'; renderInspector(); showToast('Showing Today’s focus tasks'); });
+    document.querySelectorAll('.mobile-tab-btn').forEach(btn => btn.addEventListener('click', () => { state.mobileTab = btn.dataset.mtab; state.mobileThreadId = null; renderMobile(); }));
+
+    renderAll();
+    scrollToBottom();
+  </script>
+</body>
+</html>
