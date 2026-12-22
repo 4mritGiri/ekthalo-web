@@ -576,45 +576,6 @@
     </div>
   </div>
 
-  <!-- UNIFIED EMAIL COMPOSER MODAL -->
-  <div id="emailModal" class="fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px] flex items-center justify-center p-4 hidden">
-    <div class="animate-in w-full max-w-md bg-elevated border border-borderline rounded-2xl overflow-hidden text-txt">
-      <div class="px-4 py-3 border-b border-borderline flex items-center justify-between">
-        <div>
-          <div class="text-[13.5px] font-semibold tracking-heading">Compose Unified Email</div>
-          <div class="text-[11px] text-txtsubtle">Send via Company, Google, or Personal account</div>
-        </div>
-        <button id="closeEmailModalBtn" class="w-7 h-7 rounded-full hover:bg-hoverbg flex items-center justify-center text-txtsubtle">✕</button>
-      </div>
-      <div class="p-4 space-y-3">
-        <div>
-          <label class="block text-[11px] font-medium text-txtsubtle mb-1">From Account</label>
-          <select id="emailFromSelect" class="w-full bg-canvas border border-borderline rounded-xl px-3 py-2 text-[12.5px] focus:outline-none focus:border-accent">
-            <option value="company">Company · you@acme.studio</option>
-            <option value="google">Google · you@gmail.com</option>
-            <option value="personal">Personal · you@icloud.com</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-[11px] font-medium text-txtsubtle mb-1">To</label>
-          <input id="emailToInput" type="email" placeholder="maya@acme.studio" class="w-full bg-canvas border border-borderline rounded-xl px-3 py-2 text-[13px] focus:outline-none focus:border-accent" />
-        </div>
-        <div>
-          <label class="block text-[11px] font-medium text-txtsubtle mb-1">Subject</label>
-          <input id="emailSubjectInput" type="text" placeholder="Sprint update & design review" class="w-full bg-canvas border border-borderline rounded-xl px-3 py-2 text-[13px] focus:outline-none focus:border-accent" />
-        </div>
-        <div>
-          <label class="block text-[11px] font-medium text-txtsubtle mb-1">Message</label>
-          <textarea id="emailBodyInput" rows="4" placeholder="Write your email…" class="w-full bg-canvas border border-borderline rounded-xl px-3 py-2 text-[13px] focus:outline-none focus:border-accent resize-none"></textarea>
-        </div>
-      </div>
-      <div class="px-4 py-3 border-t border-borderline bg-sidebar flex items-center justify-end gap-2">
-        <button id="cancelEmailBtn" class="px-3 py-1.5 rounded-lg border border-borderline bg-canvas text-[12px] font-medium hover:bg-hoverbg">Cancel</button>
-        <button id="sendEmailSubmitBtn" class="px-3.5 py-1.5 rounded-lg bg-accent text-white text-[12px] font-medium hover:opacity-90">Send &amp; Open Thread</button>
-      </div>
-    </div>
-  </div>
-
   <!-- WHATSAPP-STYLE MEDIA EDITOR MODAL -->
   <div id="mediaEditorModal" class="fixed inset-0 z-50 bg-[#121214]/95 backdrop-blur-md flex flex-col text-white hidden">
     <div class="h-14 shrink-0 px-4 border-b border-white/10 flex items-center justify-between gap-2 overflow-x-auto">
